@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wikirace</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Startseite -->
+  <section id="view-home" class="view">
+    <div class="card narrow">
+      <h1 class="logo">Wiki<span>race</span></h1>
+      <p class="muted">Von einem Wikipedia-Artikel zum anderen, nur über Links. Wer ist am schnellsten?</p>
+      <label>Dein Name
+        <input id="name" maxlength="20" placeholder="z. B. Lena" autocomplete="nickname">
+      </label>
+      <button id="btn-create" class="primary">Neue Lobby erstellen</button>
+      <div class="divider"><span>oder</span></div>
+      <div class="row">
+        <input id="join-code" maxlength="4" placeholder="CODE" class="code-input" autocapitalize="characters">
+        <button id="btn-join">Beitreten</button>
+      </div>
+      <details class="rules">
+        <summary>Regeln</summary>
+        <ul>
+          <li>Alle starten gleichzeitig im selben Artikel.</li>
+          <li>Nur Links im Artikeltext anklicken – keine Suche, keine Adresszeile.</li>
+          <li>„Zurück“ ist erlaubt, zählt aber als Klick.</li>
+          <li><b>Auf Zeit:</b> Wer das Ziel am schnellsten erreicht, gewinnt.</li>
+          <li><b>Wenigste Klicks:</b> Wer mit den wenigsten Klicks ankommt, gewinnt. Bei Gleichstand entscheidet die Zeit.</li>
+          <li>Nach Ablauf des Zeitlimits ist die Runde vorbei.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- Lobby -->
+  <section id="view-lobby" class="view" hidden>
+    <div class="card">
+      <div class="lobby-head">
+        <div>
+          <div class="muted small">Lobby-Code</div>
+          <div id="lobby-code" class="big-code">----</div>
+        </div>
+        <div class="lobby-actions">
+          <button id="btn-copy">Link kopieren</button>
+          <button id="btn-leave" class="ghost">Verlassen</button>
+        </div>
+      </div>
+
+      <h3>Spieler <span id="player-count" class="muted"></span></h3>
+      <ul id="lobby-players" class="players"></ul>
+
+      <h3>Einstellungen <span id="host-hint" class="muted small"></span></h3>
+      <div class="settings">
+        <div class="field">
+          <span class="lbl">Modus</span>
+          <div class="seg" id="set-mode">
+            <button data-v="speed">⏱ Auf Zeit</button>
+            <button data-v="clicks">🖱 Wenigste Klicks</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Zeitlimit</span>
+          <div class="seg" id="set-time">
+            <button data-v="3">3 min</button>
+            <button data-v="5">5 min</button>
+            <button data-v="10">10 min</button>
+            <button data-v="15">15 min</button>
+            <button data-v="30">30 min</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Wikipedia</span>
+          <div class="seg" id="set-lang">
+            <button data-v="de">Deutsch</button>
+            <button data-v="en">English</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Start</span>
+          <div class="article-pick">
+            <input id="in-start" placeholder="Artikel eingeben…" list="dl-start">
+            <datalist id="dl-start"></datalist>
+            <div id="show-start" class="article-chip"></div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Ziel</span>
+          <div class="article-pick">
+            <input id="in-target" placeholder="Artikel eingeben…" list="dl-target">
+            <datalist id="dl-target"></datalist>
+            <div id="show-target" class="article-chip"></div>
+          </div>
+        </div>
+        <div class="field host-only">
+          <span class="lbl"></span>
+          <div class="row wrap">
+            <button id="btn-random">🎲 Zufällig (bekannte Artikel)</button>
+            <button id="btn-random-hard">🔥 Komplett zufällig</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-start" class="primary big host-only">Spiel starten</button>
+      <p id="wait-host" class="muted center">Warte auf den Host…</p>
+    </div>
+  </section>
+
+  <!-- Spiel -->
+  <section id="view-game" class="view game" hidden>
+    <header class="gamebar">
+      <div class="gb-target">
+        <span class="muted small">Ziel</span>
+        <b id="g-target">–</b>
+        <a id="g-target-peek" href="#" class="small">ansehen</a>
+      </div>
+      <div class="gb-stats">
+        <div><span class="muted small">Zeit</span><b id="g-timer">0:00</b></div>
+        <div><span class="muted small">Klicks</span><b id="g-clicks">0</b></div>
+      </div>
+      <div class="gb-actions">
+        <button id="btn-back" title="Zurück (zählt als Klick)">← Zurück</button>
+        <button id="btn-players" class="mobile-only">👥</button>
+        <button id="btn-giveup" class="ghost">Aufgeben</button>
+        <button id="btn-endround" class="ghost host-only">Runde beenden</button>
+      </div>
+    </header>
+    <div class="game-main">
+      <main id="article-wrap">
+        <div id="g-path" class="trail"></div>
+        <h1 id="article-title"></h1>
+        <div id="article" class="wiki"></div>
+        <div id="article-loading" class="loading" hidden>Lade…</div>
+      </main>
+      <aside id="sidebar">
+        <div class="row between"><h3>Spieler</h3><button id="sidebar-close" class="ghost mobile-only">✕</button></div>
+        <ul id="game-players" class="players compact"></ul>
+        <p class="muted small" id="mode-label"></p>
+      </aside>
+    </div>
+    <div id="countdown" class="overlay" hidden><div id="countdown-num">3</div></div>
+    <div id="finished-overlay" class="overlay" hidden>
+      <div class="card narrow center">
+        <h2 id="fin-title">🎉 Geschafft!</h2>
+        <p id="fin-text"></p>
+        <p class="muted small">Warte auf die anderen…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ergebnisse -->
+  <section id="view-results" class="view" hidden>
+    <div class="card">
+      <h2>Ergebnis</h2>
+      <p id="r-summary" class="muted"></p>
+      <ol id="r-list" class="results"></ol>
+      <button id="btn-again" class="primary big host-only">Zurück zur Lobby</button>
+      <p id="r-wait" class="muted center">Der Host startet gleich die nächste Runde…</p>
+    </div>
+  </section>
+
+  <!-- Zielartikel-Vorschau -->
+  <div id="peek" class="overlay" hidden>
+    <div class="card peek-card">
+      <div class="row between"><h2 id="peek-title"></h2><button id="peek-close">✕</button></div>
+      <img id="peek-img" alt="">
+      <p id="peek-text"></p>
+    </div>
+  </div>
+
+  <div id="toast" hidden></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="articles.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
