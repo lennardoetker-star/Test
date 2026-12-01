@@ -14,7 +14,6 @@ Wikipedia-Rennen mit Freunden: Alle starten im selben Artikel und müssen nur ü
 
 ## Lokal starten
 ```bash
-cd wikirace
 npm install
 npm start        # http://localhost:3000
 ```
@@ -22,8 +21,8 @@ Freunde im selben WLAN öffnen `http://<deine-IP>:3000`.
 
 ## Online stellen (kostenlos, z. B. Render.com)
 GitHub Pages reicht hier **nicht**, weil die Lobbys einen laufenden Server brauchen.
-1. Auf https://render.com mit GitHub anmelden → **New → Web Service** → dieses Repository wählen
-2. *Root Directory:* `wikirace`, *Build Command:* `npm install`, *Start Command:* `npm start`, Plan *Free*
+1. Auf https://render.com mit GitHub anmelden
+2. **New → Blueprint** → dieses Repository wählen → **Apply** (die Einstellungen stehen schon in `render.yaml`)
 3. Nach dem Deploy die angezeigte `https://….onrender.com`-Adresse an Freunde schicken
 
 Hinweis Free-Plan: Der Server schläft nach ~15 min ohne Besucher ein; der erste Aufruf dauert dann ~30–60 s.
