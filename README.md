@@ -22,9 +22,5 @@ Unter **Einstellungen** einen kostenlosen Gemini-API-Schlüssel von https://aist
 
 ## Jugend debattiert · Stoppuhr
 
-Unter `debatte/` (online: `https://lennardoetker-star.github.io/Test/debatte/`) liegt eine Stoppuhr fürs iPad (quer und hoch, ohne Scrollen):
-eine große **Hauptzeit** für die ganze Debatte (Standard 24 Min.) und eigene Zeiten für **Pro 1, Pro 2, Contra 1 und Contra 2**.
-Runden: Eröffnung (2 Min. je Person), Freie Aussprache (12 Min. gesamt, Redeanteile pro Person), Schluss (1 Min. je Person), mit Glockensignal.
-iPad flach hinlegen: Contra-Kacheln und eine zweite Hauptzeit sind gespiegelt, damit beide Seiten alles lesen können. Kachel antippen = Zeit dieser Person läuft, nochmal = Pause.
-In den Einstellungen (⚙︎) gibt es auch den Modus „Nur Stoppuhr“ ohne Runden: Hauptzeit und die vier Personen zählen einfach hoch.
-Über Safari → Teilen → „Zum Home-Bildschirm" startet sie im Vollbild. Namen und Zeiten unter ⚙︎ einstellbar.
+Eigenständige Web-App im Ordner [`debatte/`](debatte/README.md) (online: `https://lennardoetker-star.github.io/Test/debatte/`).
+Der Ordner ist so aufgebaut, dass er direkt als eigenes Repository verwendet werden kann.

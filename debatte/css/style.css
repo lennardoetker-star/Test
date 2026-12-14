@@ -1,0 +1,121 @@
+/* Jugend debattiert Stoppuhr – Stil */
+
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(../fonts/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(../fonts/inter-400.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../fonts/inter-600.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(../fonts/inter-700.woff2) format("woff2")}
+
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#eef0f5,#0f1420);
+  --card:light-dark(#fff,#1a2132);
+  --ink:light-dark(#121722,#eef1f7);
+  --mute:light-dark(#5b6476,#9aa3b5);
+  --line:light-dark(#d9dde7,#2c3549);
+  --pro:light-dark(#1d5bd8,#5b8cff);
+  --con:light-dark(#d33a2c,#ff6b5c);
+  --warn:light-dark(#c98a00,#f2b400);
+  --over:light-dark(#c4161c,#ff4d4f);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow:hidden;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;line-height:.95}
+
+button,input{font:inherit;color:inherit}
+button{min-height:48px;padding:0 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;cursor:pointer}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pro);outline-offset:2px}
+.armed{background:var(--over)!important;border-color:var(--over)!important;color:#fff!important}
+
+.bar{display:flex;flex:none;width:100%;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c)}
+
+/* ---------- Gerüst ---------- */
+#app{--c:var(--mute);height:100dvh;display:grid;gap:10px;
+  grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr);
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#app.pro{--c:var(--pro)}
+#app.con{--c:var(--con)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:0}
+
+/* Tisch-Ansicht: Contra-Seite um 180° gedreht */
+#clkC{display:none}
+.flip #clkC{display:block}
+.flip #rowC,.flip #clkC{transform:rotate(180deg)}
+
+/* ---------- Hauptzeit ---------- */
+.clock{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px clamp(12px,3vw,36px);
+  padding:6px 18px;border:1px solid var(--line);border-bottom:5px solid var(--c);border-radius:18px;background:var(--card)}
+.lab{width:9em;text-align:right;font-weight:700;color:var(--mute);font-size:clamp(13px,1.8vmin,17px)}
+.big{font-size:clamp(46px,8vmin,96px)}
+.big.over{color:var(--over)}
+.rd{display:grid;width:9em;white-space:nowrap;line-height:1.15;font-weight:700;color:var(--c);font-size:clamp(13px,1.8vmin,17px)}
+.rd small{font-size:1em;color:var(--mute)}
+.rd .num{font-size:1.9em}
+.warn{color:var(--warn)!important}
+.over{color:var(--over)!important}
+.sw .rd .num{display:none}
+
+/* Balken Pro gegen Contra (Freie Aussprache und Stoppuhr) */
+.bal{display:none;flex-basis:100%;max-width:620px;gap:2px;padding-bottom:4px}
+.free .bal{display:grid}
+.bal .t{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.bal .t :first-child{color:var(--pro)}
+.bal .t :last-child{color:var(--con)}
+.bal .bar{height:12px}
+.bal .bar i:first-child{background:var(--pro)}
+.bal .bar i:last-child{background:var(--con)}
+
+/* ---------- Steuerleiste ---------- */
+#ctl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.tabs{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.tabs button{min-height:42px;padding:0 14px;border:0;background:none;color:var(--mute);font-size:15px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.sw .tabs{display:none}
+#go{width:96px;border:0;background:var(--c);color:#fff;font-size:18px}
+#app.none #go{background:var(--ink);color:var(--bg)}
+.ib{display:grid;place-items:center;width:52px;padding:0;font-size:18px}
+
+/* ---------- Personen-Kacheln ---------- */
+.sp{--c:var(--pro);display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-height:0;overflow:hidden;
+  padding:12px 18px;border:3px solid var(--line);border-radius:22px;background:var(--card);text-align:left;font-weight:400}
+.sp.con{--c:var(--con)}
+.sp[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card));
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent)}
+.sp .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sp b{color:var(--c);font-size:clamp(18px,2.6vmin,26px)}
+.sp .st{padding:4px 12px;border:1px solid var(--line);border-radius:999px;color:var(--mute);font-size:14px;font-weight:700;white-space:nowrap}
+.sp[aria-pressed=true] .st{border-color:var(--c);background:var(--c);color:#fff}
+.sp .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute);font-size:15px}
+.sp .v{font-size:clamp(48px,11vmin,140px)}
+.sp .s{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px}
+
+@media (max-width:600px){.lab{display:none}.rd{width:auto}}
+
+/* ---------- Einstellungen ---------- */
+dialog{width:min(640px,92vw);max-height:88dvh;overflow:auto;padding:20px 22px;border:0;border-radius:22px;
+  background:var(--card);color:var(--ink);-webkit-user-select:text;user-select:text}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog h2{margin:0 0 12px;font-size:22px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:14px;padding:4px;border-radius:14px;background:var(--bg)}
+.mode label{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:11px;color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
+.mode input{position:absolute;opacity:0;pointer-events:none}
+.mode label:has(input:checked){background:var(--ink);color:var(--bg)}
+.mode label:has(input:focus-visible){outline:3px solid var(--pro)}
+dialog.sw .db{display:none}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:grid;gap:4px;color:var(--mute);font-size:14px}
+input[type=text],input[type=number]{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px}
+label.chk{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:var(--ink);font-size:16px}
+label.chk input{width:26px;height:26px}
+.hint{margin:14px 0 0;color:var(--mute);font-size:14px}
+.drow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.drow .primary{margin-left:auto;border:0;background:var(--ink);color:var(--bg)}
+.ver{margin:12px 0 0;color:var(--mute);font-size:12px}
+
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .2s linear}}

@@ -1,6 +1,7 @@
 {
   "name": "Jugend debattiert Stoppuhr",
   "short_name": "Debatte",
+  "description": "Stoppuhr für Jugend debattiert: Hauptzeit und eigene Zeiten für Pro 1, Pro 2, Contra 1 und Contra 2.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
@@ -10,7 +11,8 @@
   "background_color": "#0f1420",
   "theme_color": "#0f1420",
   "icons": [
-    { "src": "../icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "../icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

@@ -4,110 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jugend debattiert Stoppuhr</title>
-<meta name="claude:search" content="Eine Stoppuhr für Debatten nach dem Format von Jugend debattiert, gemacht fürs iPad: eine große Hauptzeit für die ganze Debatte und daneben eigene Zeiten für Pro 1, Pro 2, Contra 1 und Contra 2. Man wählt die Runde (Eröffnungsrunde, Freie Aussprache, Schlussrunde), tippt die sprechende Person an und hört Glockensignale vor und bei Zeitende. Pro in Blau links, Contra in Rot rechts, alles auf einem Bildschirm. In den Einstellungen gibt es auch einen Modus nur als Stoppuhr ohne Runden. Fürs flach hingelegte iPad stehen die Contra-Kacheln gespiegelt gegenüber von Pro; ein Tippen auf eine Kachel startet die Zeit dieser Person. Auch bekannt als Debattier-Timer oder Zeitnehmer-App.">
+<meta name="claude:search" content="Eine Stoppuhr-Web-App für Debatten nach dem Format von Jugend debattiert, gemacht fürs flach hingelegte iPad: Contra sitzt gespiegelt gegenüber von Pro, in der Mitte steht die Hauptzeit oben und unten, dazwischen eine schlichte Steuerleiste. Jede der vier Personen (Pro 1, Pro 2, Contra 1, Contra 2) hat eine eigene Kachel, die man antippt, damit ihre Zeit läuft. Es gibt Runden (Eröffnung, Freie Aussprache mit Balken Pro gegen Contra, Schluss) mit Glockensignal oder einen Modus nur als Stoppuhr. Auch bekannt als Debattier-Timer oder Zeitnehmer-App.">
+<meta name="description" content="Stoppuhr für Jugend debattiert: Hauptzeit und eigene Zeiten für Pro 1, Pro 2, Contra 1 und Contra 2.">
 <meta name="theme-color" content="#0f1420">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Debatte">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap">
-<style>
-:root{color-scheme:light dark;
---bg:light-dark(#eef0f5,#0f1420);--card:light-dark(#fff,#1a2132);--ink:light-dark(#121722,#eef1f7);--mute:light-dark(#5b6476,#9aa3b5);--line:light-dark(#d9dde7,#2c3549);
---pro:light-dark(#1d5bd8,#5b8cff);--con:light-dark(#d33a2c,#ff6b5c);--warn:light-dark(#c98a00,#f2b400);--over:light-dark(#c4161c,#ff4d4f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow:hidden;
-  -webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
-.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;line-height:.95}
-button,input{font:inherit;color:inherit}
-button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 18px;cursor:pointer;font-weight:600}
-button:focus-visible,input:focus-visible{outline:3px solid var(--pro);outline-offset:2px}
-button:active{transform:scale(.98)}
-
-/* Tisch-Ansicht, symmetrisch: Contra | Hauptzeit (gespiegelt) | Steuerung | Hauptzeit | Pro */
-#app{--c:var(--mute);height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr);gap:10px;
-  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-#app.pro{--c:var(--pro)}#app.con{--c:var(--con)}
-.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:0}
-.flip #rowC,.flip #clkC{transform:rotate(180deg)}
-#clkC{display:none}.flip #clkC{display:flex}
-.clock{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 18px;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,36px);flex-wrap:wrap;text-align:center}
-#clkP{border-bottom:5px solid var(--c)}#clkC{border-bottom:5px solid var(--c)}
-.lab{font-weight:700;color:var(--mute);font-size:clamp(13px,1.8vmin,17px);width:9em;text-align:right}
-.big{font-size:clamp(46px,8vmin,96px)}
-.big.over{color:var(--over)}
-.rd{font-weight:700;font-size:clamp(13px,1.8vmin,17px);color:var(--c);width:9em;text-align:left;line-height:1.15;display:grid;white-space:nowrap}
-.rd small{color:var(--mute);font-size:1em}
-.rd .num{font-size:1.9em}
-.rd .warn{color:var(--warn)}.rd .over{color:var(--over)}
-#ctl{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
-.tabs{display:flex;gap:2px;background:var(--card);border:1px solid var(--line);padding:3px;border-radius:14px}
-.tabs button{border:0;background:none;color:var(--mute);min-height:42px;padding:0 14px;font-size:15px}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
-.ib{width:52px;padding:0;font-size:18px;display:grid;place-items:center}
-#go{width:96px;font-size:18px;background:var(--c);color:#fff;border:0}
-#app.none #go{background:var(--ink);color:var(--bg)}
-#reset.armed,#all.armed{background:var(--over);color:#fff;border-color:var(--over)}
-.bar{width:100%;height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:flex;flex:none}
-.bar i{display:block;height:100%;background:var(--c)}
-.bal{display:none;flex-basis:100%;gap:2px;max-width:620px;padding-bottom:4px}
-.fa .bal{display:grid}
-.bal .t{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
-.bal .t span:first-child{color:var(--pro)}.bal .t span:last-child{color:var(--con)}
-.bal .bar{height:12px}.bal .bar i:first-child{background:var(--pro)}.bal .bar i:last-child{background:var(--con)}
-
-.sp{--c:var(--pro);text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:12px 18px;border-radius:22px;
-  border:3px solid var(--line);background:var(--card);font-weight:400;min-height:0;overflow:hidden}
-.sp.con{--c:var(--con)}
-.sp[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card));box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent)}
-.sp .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sp b{color:var(--c);font-size:clamp(18px,2.6vmin,26px)}
-.sp .st{font-size:14px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 12px;white-space:nowrap}
-.sp[aria-pressed=true] .st{background:var(--c);color:#fff;border-color:var(--c)}
-.sp .n{color:var(--mute);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sp .v{font-size:clamp(48px,11vmin,140px)}
-.sp .v.warn{color:var(--warn)}.sp .v.over{color:var(--over)}
-.sp .s{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}
-
-@media (max-width:600px){.lab{display:none}.rd{width:auto}}
-dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(640px,92vw);max-height:88dvh;overflow:auto;-webkit-user-select:text;user-select:text}
-dialog::backdrop{background:rgb(0 0 0/.45)}
-dialog .mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:14px}
-dialog .mode label{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:11px;color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
-dialog .mode input{position:absolute;opacity:0;pointer-events:none}
-dialog .mode label:has(input:checked){background:var(--ink);color:var(--bg)}
-dialog .mode label:has(input:focus-visible){outline:3px solid var(--pro)}
-dialog.sw .db{display:none}
-.sw .tabs{display:none}
-dialog h2{margin:0 0 12px;font-size:22px}
-.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-input[type=text],input[type=number]{font-size:17px;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}
-label.chk{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:var(--ink);font-size:16px}
-label.chk input{width:26px;height:26px}
-.drow{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:16px}
-.hint{font-size:14px;color:var(--mute);margin:14px 0 0}
-@media(prefers-reduced-motion:no-preference){.bar i{transition:width .2s linear}}
-</style>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="app" class="none">
-<section class="row" id="rowC"></section>
-<div class="clock" id="clkC" aria-hidden="true"><span class="lab">Hauptzeit</span><span class="big num">24:00</span><span class="rd"></span><div class="bal"><div class="t"><span class="bp">Pro 0:00 · 50 %</span><span class="bc">Contra 0:00 · 50 %</span></div><div class="bar"><i class="bpi" style="width:50%"></i><i class="bci" style="width:50%"></i></div></div></div>
-<nav id="ctl">
-  <div class="tabs" role="tablist" id="tabs"></div>
-  <button id="go">Start</button>
-  <button id="next" class="ib" aria-label="Nächste Person">⏭︎</button>
-  <button id="gear" class="ib" aria-label="Einstellungen">⚙︎</button>
-</nav>
-<div class="clock" id="clkP"><span class="lab">Hauptzeit</span><span class="big num">24:00</span><span class="rd"></span><div class="bal"><div class="t"><span class="bp">Pro 0:00 · 50 %</span><span class="bc">Contra 0:00 · 50 %</span></div><div class="bar"><i class="bpi" style="width:50%"></i><i class="bci" style="width:50%"></i></div></div></div>
-<section class="row" id="rowP"></section>
-</div>
+
+<!-- Tisch-Ansicht von oben nach unten: Contra (gespiegelt) · Hauptzeit (gespiegelt) · Steuerung · Hauptzeit · Pro -->
+<main id="app" class="none">
+  <section class="row" id="rowC" aria-label="Contra"></section>
+  <div id="clkC" aria-hidden="true"></div>
+  <nav id="ctl" aria-label="Steuerung">
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-round="0">Eröffnung</button>
+      <button role="tab" data-round="1">Freie Aussprache</button>
+      <button role="tab" data-round="2">Schluss</button>
+    </div>
+    <button id="go">Start</button>
+    <button id="next" class="ib" aria-label="Nächste Person">⏭︎</button>
+    <button id="gear" class="ib" aria-label="Einstellungen">⚙︎</button>
+  </nav>
+  <div id="clkP"></div>
+  <section class="row" id="rowP" aria-label="Pro"></section>
+</main>
+
+<template id="tplClock">
+  <div class="clock">
+    <span class="lab">Hauptzeit</span>
+    <span class="big num" data-f="main">0:00</span>
+    <span class="rd"><small data-f="round"></small><span data-f="who"></span><span class="num" data-f="left"></span></span>
+    <div class="bal">
+      <div class="t"><span data-f="pro"></span><span data-f="con"></span></div>
+      <div class="bar"><i data-f="proBar"></i><i data-f="conBar"></i></div>
+    </div>
+  </div>
+</template>
+
+<template id="tplTile">
+  <button class="sp" aria-pressed="false">
+    <span class="t"><b data-f="label"></b><span class="st" data-f="state"></span></span>
+    <span class="n" data-f="name"></span>
+    <span class="v num" data-f="time"></span>
+    <span class="bar"><i data-f="bar"></i></span>
+    <span class="s"><span data-f="info"></span><span data-f="total"></span></span>
+  </button>
+</template>
 
 <dialog id="dlg">
   <h2>Einstellungen</h2>
@@ -116,194 +65,26 @@ label.chk input{width:26px;height:26px}
     <label><input type="radio" name="mode" value="uhr"> Nur Stoppuhr</label>
   </div>
   <div class="form">
-    <label>Name Pro 1<input type="text" id="n_p1" placeholder="Name"></label>
-    <label>Name Contra 1<input type="text" id="n_c1" placeholder="Name"></label>
-    <label>Name Pro 2<input type="text" id="n_p2" placeholder="Name"></label>
-    <label>Name Contra 2<input type="text" id="n_c2" placeholder="Name"></label>
-    <label class="db">Eröffnungsrunde je Person (Sek.)<input type="number" inputmode="numeric" id="d_er" min="10" step="10"></label>
-    <label class="db">Schlussrunde je Person (Sek.)<input type="number" inputmode="numeric" id="d_sr" min="10" step="10"></label>
+    <label>Name Pro 1<input type="text" id="n_p1" placeholder="Name" autocomplete="off"></label>
+    <label>Name Contra 1<input type="text" id="n_c1" placeholder="Name" autocomplete="off"></label>
+    <label>Name Pro 2<input type="text" id="n_p2" placeholder="Name" autocomplete="off"></label>
+    <label>Name Contra 2<input type="text" id="n_c2" placeholder="Name" autocomplete="off"></label>
+    <label class="db">Eröffnung je Person (Sek.)<input type="number" inputmode="numeric" id="d_er" min="10" step="10"></label>
+    <label class="db">Schluss je Person (Sek.)<input type="number" inputmode="numeric" id="d_sr" min="10" step="10"></label>
     <label class="db">Freie Aussprache gesamt (Min.)<input type="number" inputmode="numeric" id="d_fa" min="1" step="1"></label>
     <label class="db">Vorwarnung vor Ende (Sek.)<input type="number" inputmode="numeric" id="d_w" min="0" step="5"></label>
     <label class="chk db"><input type="checkbox" id="snd"> Glockensignal (1× Vorwarnung, 2× Ende)</label>
-    <label class="chk"><input type="checkbox" id="flp"> Tisch-Ansicht: Contra gespiegelt (iPad flach zwischen Pro und Contra)</label>
+    <label class="chk"><input type="checkbox" id="flp"> Tisch-Ansicht: Contra gespiegelt</label>
   </div>
-  <p class="hint">Im Modus „Nur Stoppuhr“ gibt es keine Runden: Die Hauptzeit und die Zeiten der vier Personen zählen einfach hoch. Im Modus „Debatte“ ist die Hauptzeit die Summe aller Runden (Standard 4 × 2 + 12 + 4 × 1 = 24 Minuten) und läuft, solange die Uhr läuft. Jede Person hat ihre eigene Zeit pro Runde: Kachel antippen, dann läuft die Zeit dieser Person; nochmal antippen = Pause; andere Kachel antippen = Wechsel.</p>
+  <p class="hint">Kachel antippen: Die Zeit dieser Person läuft. Nochmal antippen: Pause. Andere Kachel: Wechsel. ⏭︎ geht zur nächsten Person, in der Freien Aussprache und im Stoppuhr-Modus heißt es „niemand spricht“.</p>
   <div class="drow">
-    <button id="reset">Zurücksetzen</button>
+    <button id="reset">Runde zurücksetzen</button>
     <button id="all">Alles zurücksetzen</button>
-    <button id="close">Fertig</button>
+    <button id="close" class="primary">Fertig</button>
   </div>
+  <p class="ver">Version <span id="ver"></span></p>
 </dialog>
 
-<script>
-{
-const SP=[{id:'p1',l:'Pro 1',side:'pro'},{id:'c1',l:'Contra 1',side:'con'},{id:'p2',l:'Pro 2',side:'pro'},{id:'c2',l:'Contra 2',side:'con'}];
-const ORDER=['p1','c1','p2','c2'];
-const PH=[{k:'er',name:'Eröffnungsrunde',short:'Eröffnung'},{k:'fa',name:'Freie Aussprache',short:'Freie Ausspr.'},{k:'sr',name:'Schlussrunde',short:'Schluss'}];
-const $=id=>document.getElementById(id);
-const KEY='jd-stoppuhr-v1';
-const blank=()=>({p1:0,c1:0,p2:0,c2:0});
-const fresh=()=>({phase:0,active:'p1',used:{er:blank(),fa:blank(),sr:blank(),sw:blank()},faTotal:0,main:0,swMain:0,fired:{}});
-let cfg={names:{p1:'',c1:'',p2:'',c2:''},er:120,fa:12,sr:60,w:15,snd:true,flip:true,mode:'debatte'};
-let S=fresh();
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.assign(cfg,d.cfg||{});cfg.names={p1:'',c1:'',p2:'',c2:'',...(d.cfg&&d.cfg.names)};if(d.S&&d.S.used){S={...fresh(),...d.S};S.used.sw=S.used.sw||blank();S.swMain=S.swMain||0}}}catch(e){}
-let running=false,last=0;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg,S}))}catch(e){}};
-const sp=id=>SP.find(s=>s.id===id);
-const ph=()=>cfg.mode==='uhr'?'sw':PH[S.phase].k;
-const free=()=>ph()==='fa'||ph()==='sw';
-const per=k=>k==='fa'?cfg.fa*60000:cfg[k]*1000;
-const mainLim=()=>(cfg.er*4+cfg.fa*60+cfg.sr*4)*1000;
-function fmt(ms){const neg=ms<0;const s=neg?Math.floor(-ms/1000):Math.ceil(ms/1000);return (neg?'+':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function up(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-const totalOf=id=>S.used.er[id]+S.used.fa[id]+S.used.sr[id];
-
-/* Glocke */
-let ac=null;
-function bell(n){
-  if(!cfg.snd)return;
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-    for(let i=0;i<n;i++){const t=ac.currentTime+i*.45;
-      [[880,.5],[1320,.25],[2200,.12]].forEach(([f,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;
-        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.2);
-        o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.3)})}}catch(e){}
-}
-let lock=null;
-async function wake(on){try{if(on&&navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(!on&&lock){lock.release();lock=null}}catch(e){}}
-
-const roundRem=()=>ph()==='fa'?per('fa')-S.faTotal:(S.active?per(ph())-S.used[ph()][S.active]:per(ph()));
-function signals(){
-  if(ph()==='sw')return;
-  if(ph()!=='fa'&&!S.active)return;
-  const rem=roundRem(),tag=ph()==='fa'?'fa':ph()+S.active;
-  if(cfg.w>0&&rem<=cfg.w*1000&&rem>0&&!S.fired[tag+'w']){S.fired[tag+'w']=1;bell(1)}
-  if(rem<=0&&!S.fired[tag+'e']){S.fired[tag+'e']=1;S.fired[tag+'w']=1;bell(2)}
-}
-
-$('tabs').innerHTML=PH.map((p,i)=>`<button role="tab" data-i="${i}">${p.short}</button>`).join('');
-const tile=s=>`<button class="sp ${s.side}" data-id="${s.id}" aria-pressed="false">
-<span class="t"><b>${s.l}</b><span class="st" id="st_${s.id}">▶ Start</span></span><span class="n" id="nm_${s.id}"></span>
-<span class="v num" id="v_${s.id}">2:00</span><span class="bar"><i id="b_${s.id}" style="width:0%"></i></span>
-<span class="s"><span id="s_${s.id}"></span><span id="g_${s.id}"></span></span></button>`;
-$('rowC').innerHTML=SP.filter(s=>s.side==='con').map(tile).join('');
-$('rowP').innerHTML=SP.filter(s=>s.side==='pro').map(tile).join('');
-
-function paint(){
-  const k=ph(),fa=k==='fa',act=S.active?sp(S.active):null,lim=per(k);
-  document.body.classList.toggle('flip',!!cfg.flip);
-  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===S.phase));
-  const sw=k==='sw';
-  $('app').className=(act?act.side:'none')+(fa||sw?' fa':'')+(sw?' sw':'');
-  const mrem=mainLim()-S.main,rr=sw?0:roundRem();
-  const rcls=rr<=0?'over':cfg.w>0&&rr<=cfg.w*1000&&(fa||act)?'warn':'';
-  const who=act?act.l:(fa||sw?'niemand':'–');
-  const rd=sw?`<small>Stoppuhr</small><span>${who}</span>`:`<small>${PH[S.phase].short}</small><span>${who}</span><span class="num ${rcls}">${fmt(rr)}</span>`;
-  document.querySelectorAll('.clock').forEach(c=>{
-    const b=c.querySelector('.big');b.textContent=sw?up(S.swMain):fmt(mrem);b.className='big num'+(!sw&&mrem<0?' over':'');
-    c.querySelector('.rd').innerHTML=rd;
-  });
-  $('next').setAttribute('aria-label',fa||sw?'Niemand spricht':'Nächste Person');
-  $('go').textContent=running?'Pause':'Start';
-  $('reset').dataset.l=$('reset').classList.contains('armed')?$('reset').dataset.l:(sw?'Stoppuhr zurücksetzen':'Diese Runde zurücksetzen');if(!$('reset').classList.contains('armed'))$('reset').textContent=$('reset').dataset.l;
-  if(fa||sw){const U=S.used[k],P=U.p1+U.p2,C=U.c1+U.c2,T=P+C,pp=T?Math.round(P/T*100):50;
-    document.querySelectorAll('.bal').forEach(e=>{e.querySelector('.bp').textContent=`Pro ${up(P)} · ${pp} %`;e.querySelector('.bc').textContent=`Contra ${up(C)} · ${100-pp} %`;
-      e.querySelector('.bpi').style.width=pp+'%';e.querySelector('.bci').style.width=(100-pp)+'%'})}
-  const u=S.used[k],ftot=Math.max(1,ORDER.reduce((a,id)=>a+u[id],0));
-  SP.forEach(s=>{
-    const id=s.id,on=S.active===id;
-    document.querySelector(`.sp[data-id="${id}"]`).setAttribute('aria-pressed',on&&running);
-    $('st_'+id).textContent=on&&running?'❚❚ läuft':'▶ Start';
-    $('nm_'+id).textContent=cfg.names[id]||' ';
-    const v=$('v_'+id),b=$('b_'+id),x=$('s_'+id);
-    if(fa||sw){
-      v.textContent=up(u[id]);v.className='v num';
-      b.style.width=(u[id]/ftot*100)+'%';
-      x.textContent=Math.round(u[id]/ftot*100)+(sw?' % der Redezeit':' % der Aussprache');
-    }else{
-      const r=lim-u[id];
-      v.textContent=fmt(r);v.className='v num'+(r<0?' over':cfg.w>0&&r<=cfg.w*1000&&u[id]>0?' warn':'');
-      b.style.width=Math.min(100,u[id]/lim*100)+'%';
-      x.textContent=u[id]===0?'noch nicht gesprochen':r<0?'überzogen':'gesprochen '+up(u[id]);
-    }
-    $('g_'+id).textContent=sw?'':'gesamt '+up(totalOf(id));
-  });
-}
-
-function loop(now){
-  if(!running)return;
-  const dt=now-last;last=now;const k=ph();
-  if(k==='sw'){S.swMain+=dt;if(S.active)S.used.sw[S.active]+=dt}
-  else{S.main+=dt;
-  if(k==='fa'){S.faTotal+=dt;if(S.active)S.used.fa[S.active]+=dt}
-  else if(S.active)S.used[k][S.active]+=dt;}
-  signals();paint();requestAnimationFrame(loop);
-}
-setInterval(()=>{if(running)save()},1000);
-
-function start(){
-  if(running)return;
-  if(!free()&&!S.active)return;
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  running=true;last=performance.now();wake(true);requestAnimationFrame(loop);paint();
-}
-function stop(){running=false;wake(false);save();paint()}
-const toggle=()=>running?stop():start();
-/* Kachel antippen: diese Person läuft. Nochmal antippen: Pause. */
-function select(id){
-  if(S.active===id&&running){stop();return}
-  S.active=id;save();
-  if(running)paint();else start();
-}
-function next(){
-  if(free()){S.active=null;save();paint();return}
-  stop();const i=ORDER.indexOf(S.active);
-  if(i>=0&&i<ORDER.length-1)S.active=ORDER[i+1];
-  else if(i<0)S.active='p1';
-  else if(S.phase<2){S.phase++;S.active=ph()==='fa'?null:'p1'}
-  save();paint();
-}
-function setPhase(i){stop();S.phase=i;S.active=ph()==='fa'?null:(ORDER.find(id=>S.used[ph()][id]<per(ph()))||'p1');save();paint()}
-
-function arm(btn,fn){
-  const label=btn.dataset.l||(btn.dataset.l=btn.textContent);
-  if(btn.classList.contains('armed')){clearTimeout(btn._t);btn.classList.remove('armed');btn.textContent=label;fn();return}
-  btn.classList.add('armed');btn.textContent='Sicher?';
-  btn._t=setTimeout(()=>{btn.classList.remove('armed');btn.textContent=label},3000);
-}
-
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPhase(+b.dataset.i)});
-document.querySelectorAll('.row').forEach(r=>r.addEventListener('click',e=>{const b=e.target.closest('.sp');if(b)select(b.dataset.id)}));
-$('go').addEventListener('click',toggle);
-$('next').addEventListener('click',next);
-$('reset').addEventListener('click',()=>arm($('reset'),()=>{
-  stop();const k=ph();
-  if(k==='sw'){S.used.sw=blank();S.swMain=0;S.active=null;save();paint();$('dlg').close();return}
-  S.main=Math.max(0,S.main-(k==='fa'?S.faTotal:ORDER.reduce((a,id)=>a+S.used[k][id],0)));
-  S.used[k]=blank();if(k==='fa')S.faTotal=0;
-  Object.keys(S.fired).forEach(t=>{if(t.startsWith(k))delete S.fired[t]});
-  S.active=k==='fa'?null:'p1';save();paint();$('dlg').close();
-}));
-$('all').addEventListener('click',()=>arm($('all'),()=>{stop();S=fresh();save();paint();$('dlg').close()}));
-$('gear').addEventListener('click',()=>{stop();$('dlg').showModal()});
-$('close').addEventListener('click',()=>$('dlg').close());
-
-SP.forEach(s=>{const i=$('n_'+s.id);i.value=cfg.names[s.id];i.addEventListener('input',()=>{cfg.names[s.id]=i.value.trim();save();paint()})});
-[['d_er','er'],['d_fa','fa'],['d_sr','sr'],['d_w','w']].forEach(([el,k])=>{const i=$(el);i.value=cfg[k];i.addEventListener('change',()=>{const v=Number(i.value);if(v>=0&&isFinite(v)&&i.value!==''){cfg[k]=v;save();paint()}else i.value=cfg[k]})});
-document.querySelectorAll('input[name=mode]').forEach(r=>{r.checked=r.value===cfg.mode;r.addEventListener('change',()=>{
-  stop();cfg.mode=r.value;S.active=free()?null:(S.active||'p1');$('dlg').classList.toggle('sw',cfg.mode==='uhr');save();paint()})});
-$('dlg').classList.toggle('sw',cfg.mode==='uhr');
-$('snd').checked=cfg.snd;$('snd').addEventListener('change',()=>{cfg.snd=$('snd').checked;save();if(cfg.snd)bell(1)});
-$('flp').checked=cfg.flip;$('flp').addEventListener('change',()=>{cfg.flip=$('flp').checked;save();paint()});
-
-document.addEventListener('keydown',e=>{
-  if($('dlg').open||e.metaKey||e.ctrlKey||e.altKey)return;
-  if(e.code==='Space'){e.preventDefault();toggle()}
-  else if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next()}
-  else{const m={'1':'p1','2':'p2','3':'c1','4':'c2'}[e.key];if(m)select(m)}
-});
-document.addEventListener('visibilitychange',()=>{if(running&&document.visibilityState==='visible')wake(true)});
-paint();
-}
-</script>
+<script src="js/app.js"></script>
 </body>
 </html>
