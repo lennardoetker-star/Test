@@ -19,10 +19,11 @@ Web-App zum Zeitnehmen bei Debatten nach dem Format von *Jugend debattiert*, gem
 - ↺ in der Mitte setzt die aktuelle Runde (bzw. die Stoppuhr) zurück.
 - **Automatik (Aufnahme + Transkript):** unter ⚙︎ einschalten und einen kostenlosen Gemini-API-Schlüssel eintragen (https://aistudio.google.com/apikey).
   Sobald die Uhr läuft, nimmt die App auf; ● in der Mitte beendet die Aufnahme. Gemini erstellt dann das Transkript, und jeder Abschnitt wird über die Stoppuhr-Zeiten der Person zugeordnet, die gerade das Wort hatte.
-  Transkript kopieren oder als Text speichern, Aufnahme als Datei speichern. Die letzte Aufnahme bleibt auf dem Gerät gespeichert (IndexedDB).
+  Transkript kopieren oder als Text speichern, Aufnahme als Datei speichern. Alle Aufnahmen bleiben auf dem Gerät gespeichert (IndexedDB).
   Die Aufnahme wird dafür an Google gesendet – alle Beteiligten sollten einverstanden sein.
 - **Sitzplan** unter ⚙︎: Namen eintragen, ⇄ tauscht links/rechts (z. B. Pro 1 nach rechts), ⇅ tauscht, welche Seite oben sitzt.
-- Einstellungen in vier Reitern: Allgemein, Sitzplan, Zeiten, Automatik.
+- Einstellungen in fünf Reitern: Allgemein, Sitzplan, Zeiten, Automatik, Transkripte.
+- **Transkripte:** Verzeichnis aller Aufnahmen mit Suche (Titel, Namen, Text), Titel umbenennen, öffnen, löschen (mit „Rückgängig“).
 - Darstellung unter ⚙︎: Auto (wie das iPad), Hell oder Dunkel.
 - Namen, Zeiten, Vorwarnung, Glocke und Spiegelung unter ⚙︎ einstellbar.
 - Stand und Einstellungen bleiben auf dem Gerät gespeichert (localStorage), auch nach dem Neuladen.

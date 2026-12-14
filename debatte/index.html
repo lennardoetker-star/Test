@@ -71,6 +71,7 @@
     <button role="tab" data-pane="plan">Sitzplan</button>
     <button role="tab" data-pane="zeit">Zeiten</button>
     <button role="tab" data-pane="auto">Automatik</button>
+    <button role="tab" data-pane="dir">Transkripte</button>
   </div>
 
   <section class="pane" id="pane-allg">
@@ -124,7 +125,16 @@
     <label class="chk"><input type="checkbox" id="auto"> Aufnahme starten, sobald die Uhr läuft, danach Transkript erstellen</label>
     <label class="full">Gemini-API-Schlüssel<input type="password" id="gkey" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <p class="hint">Kostenlos bei <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Die Aufnahme wird zum Transkribieren an Google gesendet – alle, die aufgenommen werden, sollten einverstanden sein. ● in der Mitte startet oder beendet die Aufnahme.</p>
-    <div class="btnrow"><button id="openTx">Letztes Transkript öffnen</button></div>
+    <p class="hint">Alle Aufnahmen und Transkripte findest du im Reiter „Transkripte“.</p>
+  </section>
+
+  <section class="pane" id="pane-dir" hidden>
+    <div class="dirhead">
+      <input type="search" id="dirSearch" placeholder="Suchen nach Titel, Name oder Text" autocomplete="off">
+      <span id="dirCount"></span>
+    </div>
+    <p id="dirEmpty" class="hint"></p>
+    <ul id="dirList" class="dir"></ul>
   </section>
 
   <p class="ver">Version <span id="ver"></span></p>
@@ -132,19 +142,22 @@
 
 <dialog id="tx" class="wide">
   <header class="dhead">
-    <div><h2>Transkript</h2><span id="txMeta"></span></div>
-    <button id="txClose" class="primary">Schließen</button>
+    <div class="txtitle"><input type="text" id="txTitle" aria-label="Titel" autocomplete="off"><span id="txMeta"></span></div>
+    <button id="txClose" class="primary" autofocus>Schließen</button>
   </header>
   <p id="txStatus" class="txstatus"></p>
   <div id="txSum" class="txsum"></div>
   <div id="txList" class="txlist"></div>
   <div class="btnrow">
+    <button id="txDir">← Alle Transkripte</button>
     <button id="txCopy">Kopieren</button>
     <button id="txSave">Text speichern</button>
     <button id="txAudio">Aufnahme speichern</button>
     <button id="txRun" class="right">↻ Neu erstellen</button>
   </div>
 </dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
 
 <script src="js/app.js"></script>
 <script src="js/automatik.js"></script>

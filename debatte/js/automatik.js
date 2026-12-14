@@ -19,7 +19,9 @@ $('auto').addEventListener('change', () => { ki.auto = $('auto').checked; saveKi
 $('gkey').value = ki.key;
 $('gkey').addEventListener('change', () => { ki.key = $('gkey').value.trim(); saveKi(); });
 
-/* ---------- Speicher für die letzte Aufnahme (IndexedDB) ---------- */
+/* ---------- Speicher: alle Aufnahmen und Transkripte (IndexedDB) ----------
+   meta-<id>  { id, title, date, dur, mime, segs, names, items }
+   audio-<id> Blob mit der Aufnahme                                              */
 function idb(mode, fn) {
   return new Promise((resolve, reject) => {
     const open = indexedDB.open('jd-stoppuhr', 1);
@@ -33,12 +35,50 @@ function idb(mode, fn) {
     };
   });
 }
-const loadLast = () => idb('readonly', s => s.get('last')).catch(() => null);
-const storeLast = v => idb('readwrite', s => s.put(v, 'last')).catch(() => {});
+const db = {
+  list: () => idb('readonly', s => s.getAll(IDBKeyRange.bound('meta-', 'meta-￿')))
+    .then(a => (a || []).sort((x, y) => y.date - x.date)).catch(() => []),
+  audio: id => idb('readonly', s => s.get('audio-' + id)).catch(() => null),
+  putMeta: m => idb('readwrite', s => s.put(m, 'meta-' + m.id)).catch(() => {}),
+  putAudio: (id, blob) => idb('readwrite', s => s.put(blob, 'audio-' + id)).catch(() => {}),
+  remove: id => idb('readwrite', s => { s.delete('meta-' + id); s.delete('audio-' + id); }).catch(() => {}),
+};
+const defaultTitle = date => 'Debatte vom ' + new Date(date).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+
+// Umzug aus Version 1.3/1.4: dort gab es nur die letzte Aufnahme unter „last“
+idb('readwrite', s => {
+  const r = s.get('last');
+  r.onsuccess = () => {
+    const old = r.result; if (!old) return;
+    const { blob, ...meta } = old;
+    meta.id = meta.date; meta.title = meta.title || defaultTitle(meta.date);
+    s.put(meta, 'meta-' + meta.id);
+    if (blob) s.put(blob, 'audio-' + meta.id);
+    s.delete('last');
+  };
+}).then(() => renderDir()).catch(() => {});
+
+/* ---------- Hinweis unten am Bildschirm ---------- */
+let toastTimer;
+function toast(msg, action, onAction) {
+  const t = $('toast');
+  // Offene Dialoge liegen über allem und sperren den Rest: Hinweis dort hineinlegen
+  (document.querySelector('dialog[open]') || document.body).append(t);
+  t.replaceChildren(document.createTextNode(msg));
+  if (action) {
+    const b = document.createElement('button'); b.textContent = action;
+    b.addEventListener('click', () => { t.hidden = true; onAction(); });
+    t.append(b);
+  }
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, action ? 6000 : 4500);
+}
+const showError = msg => toast(msg);
 
 /* ---------- Aufnahme ---------- */
 let rec = null;      // { mr, chunks, t0, segs, stream, mime, date }
-let last = null;     // letzte fertige Aufnahme inkl. Transkript
+let cur = null;      // angezeigter Eintrag (meta)
 
 function pickMime() {
   const list = ['audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm'];
@@ -69,11 +109,13 @@ function stopRec() {
   const r = rec;
   r.mr.onstop = async () => {
     r.stream.getTracks().forEach(t => t.stop());
-    const blob = new Blob(r.chunks, { type: r.mime.split(';')[0] });
-    last = { blob, mime: r.mime.split(';')[0], segs: r.segs, date: r.date, dur: (performance.now() - r.t0) / 1000, names: { ...app.names }, items: null };
-    await storeLast(last);
-    openTx();
-    transcribe();
+    const mime = r.mime.split(';')[0];
+    const meta = { id: r.date, title: defaultTitle(r.date), date: r.date, dur: (performance.now() - r.t0) / 1000, mime, segs: r.segs, names: { ...app.names }, items: null };
+    await db.putAudio(meta.id, new Blob(r.chunks, { type: mime }));
+    await db.putMeta(meta);
+    renderDir();
+    openTx(meta);
+    transcribe(meta);
   };
   r.mr.stop();
   rec = null;
@@ -166,29 +208,32 @@ async function askGemini(model, parts) {
 }
 
 let working = false;
-async function transcribe() {
-  if (!last || working) return;
+async function transcribe(meta = cur) {
+  if (!meta || working) return;
   if (!ki.key) return status('Für das Transkript fehlt der Gemini-API-Schlüssel. Trag ihn unter ⚙︎ ein und tippe dann auf „Neu erstellen“.', true);
   working = true;
   const t0 = Date.now();
   const tick = setInterval(() => status(`Gemini hört sich die Aufnahme an … ${app.up(Date.now() - t0)}`), 1000);
   status('Gemini hört sich die Aufnahme an …');
   try {
-    const data = await blobToBase64(last.blob);
-    const parts = [{ inline_data: { mime_type: last.mime, data } }, { text: prompt(last.segs) }];
+    const blob = await db.audio(meta.id);
+    if (!blob) throw new Error('Die Aufnahme ist nicht mehr auf dem Gerät gespeichert.');
+    const data = await blobToBase64(blob);
+    const parts = [{ inline_data: { mime_type: meta.mime, data } }, { text: prompt(meta.segs) }];
     let items = null, err = null;
     for (const m of MODELS) {
       try { items = await askGemini(m, parts); break; }
       catch (e) { err = e; if (!e.next) break; }
     }
     if (!items) throw err;
-    last.items = items.filter(x => x && x.text && Number.isFinite(+x.start))
+    meta.items = items.filter(x => x && x.text && Number.isFinite(+x.start))
       .map(x => ({ start: +x.start, end: Math.max(+x.start, +x.end || +x.start), text: String(x.text).trim() }))
       .sort((a, b) => a.start - b.start);
-    await storeLast(last);
-    status('');
+    await db.putMeta(meta);
+    renderDir();
+    if (cur && cur.id === meta.id) status('');
   } catch (e) {
-    status(e.message || 'Das Transkript konnte nicht erstellt werden.', true);
+    if (cur && cur.id === meta.id) status(e.message || 'Das Transkript konnte nicht erstellt werden.', true);
   } finally {
     clearInterval(tick);
     working = false;
@@ -210,10 +255,10 @@ function segFor(item, segs) {
 }
 
 /** Aufeinanderfolgende Abschnitte derselben Person zu Blöcken zusammenfassen */
-function blocks() {
+function blocks(m = cur) {
   const out = [];
-  for (const it of last.items || []) {
-    const s = segFor(it, last.segs);
+  for (const it of m.items || []) {
+    const s = segFor(it, m.segs);
     const id = s ? s.id : null, round = s ? s.round : null;
     const b = out[out.length - 1];
     if (b && b.id === id && b.round === round) { b.end = it.end; b.text.push(it.text); }
@@ -222,23 +267,24 @@ function blocks() {
   return out;
 }
 
-const who = id => { if (!id) return 'Nicht zugeordnet'; const n = last.names && last.names[id]; return label(id) + (n ? ' · ' + n : ''); };
+const who = id => { if (!id) return 'Nicht zugeordnet'; const n = cur.names && cur.names[id]; return label(id) + (n ? ' · ' + n : ''); };
 const side = id => (id ? (id[0] === 'p' ? 'pro' : 'con') : '');
 
 /* ---------- Anzeige ---------- */
 function status(msg, err) { $('txStatus').textContent = msg; $('txStatus').classList.toggle('err', !!err); }
 
 function renderTx() {
-  const has = !!last;
-  ['txCopy', 'txSave'].forEach(id => { $(id).disabled = !(has && last.items && last.items.length); });
+  const has = !!cur;
+  ['txCopy', 'txSave'].forEach(id => { $(id).disabled = !(has && cur.items && cur.items.length); });
   $('txAudio').disabled = !has;
   $('txRun').disabled = !has || working;
   if (!has) { $('txMeta').textContent = ''; $('txSum').replaceChildren(); $('txList').replaceChildren(); return status('Noch keine Aufnahme vorhanden.'); }
-  $('txMeta').textContent = new Date(last.date).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' · Aufnahme ' + fmt(last.dur);
+  $('txTitle').value = cur.title || defaultTitle(cur.date);
+  $('txMeta').textContent = new Date(cur.date).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' · Aufnahme ' + fmt(cur.dur);
 
   // Redezeiten laut Stoppuhr während der Aufnahme
   $('txSum').replaceChildren(...app.SPEAKERS.map(s => {
-    const sec = last.segs.filter(x => x.id === s.id).reduce((a, x) => a + x.end - x.start, 0);
+    const sec = cur.segs.filter(x => x.id === s.id).reduce((a, x) => a + x.end - x.start, 0);
     const d = document.createElement('div'); d.className = s.side;
     const b = document.createElement('b'); b.textContent = fmt(sec);
     d.append(b, who(s.id));
@@ -257,8 +303,8 @@ function renderTx() {
 }
 
 function plainText() {
-  const head = `Jugend debattiert – Transkript vom ${new Date(last.date).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}\n`;
-  const times = app.SPEAKERS.map(s => `${who(s.id)}: ${fmt(last.segs.filter(x => x.id === s.id).reduce((a, x) => a + x.end - x.start, 0))}`).join('\n');
+  const head = `Jugend debattiert – Transkript vom ${new Date(cur.date).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}\n`;
+  const times = app.SPEAKERS.map(s => `${who(s.id)}: ${fmt(cur.segs.filter(x => x.id === s.id).reduce((a, x) => a + x.end - x.start, 0))}`).join('\n');
   const body = blocks().map(b => `[${fmt(b.start)}–${fmt(b.end)}] ${who(b.id)}${b.round ? ' – ' + ROUND_NAMES[b.round] : ''}\n${b.text.join(' ')}`).join('\n\n');
   return `${head}\nRedezeiten laut Stoppuhr:\n${times}\n\n${body}\n`;
 }
@@ -269,22 +315,76 @@ function download(blob, name) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
-const stamp = () => new Date(last.date).toISOString().slice(0, 16).replace(/[T:]/g, '-');
+const stamp = () => new Date(cur.date).toISOString().slice(0, 16).replace(/[T:]/g, '-');
 
-async function openTx() {
-  if (!last) last = await loadLast();
+async function openTx(meta) {
+  cur = meta || cur || (await db.list())[0] || null;
+  status(working ? 'Gemini arbeitet gerade …' : '');
   renderTx();
   if (!$('tx').open) { if ($('dlg').open) $('dlg').close(); $('tx').showModal(); }
 }
 
-$('openTx').addEventListener('click', openTx);
 $('txClose').addEventListener('click', () => $('tx').close());
-$('txRun').addEventListener('click', transcribe);
+$('txDir').addEventListener('click', () => {
+  $('tx').close();
+  renderDir();
+  $('dlg').showModal();
+  $('dlg').querySelector('.dtabs [data-pane=dir]').click();
+});
+$('txRun').addEventListener('click', () => transcribe(cur));
+$('txTitle').addEventListener('change', () => {
+  if (!cur) return;
+  cur.title = $('txTitle').value.trim() || defaultTitle(cur.date);
+  $('txTitle').value = cur.title;
+  db.putMeta(cur).then(renderDir);
+});
 $('txCopy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(plainText()); status('Kopiert.'); } catch (e) { status('Kopieren ist hier nicht erlaubt. Nutze „Als Text speichern“.', true); }
+  try { await navigator.clipboard.writeText(plainText()); status('Kopiert.'); } catch (e) { status('Kopieren ist hier nicht erlaubt. Nutze „Text speichern“.', true); }
 });
 $('txSave').addEventListener('click', () => download(new Blob([plainText()], { type: 'text/plain;charset=utf-8' }), `debatte-${stamp()}.txt`));
-$('txAudio').addEventListener('click', () => download(last.blob, `debatte-${stamp()}.${/mp4|aac/.test(last.mime) ? 'm4a' : /ogg/.test(last.mime) ? 'ogg' : 'webm'}`));
+$('txAudio').addEventListener('click', async () => {
+  const blob = await db.audio(cur.id);
+  if (!blob) return status('Die Aufnahme ist nicht mehr gespeichert.', true);
+  download(blob, `debatte-${stamp()}.${/mp4|aac/.test(cur.mime) ? 'm4a' : /ogg/.test(cur.mime) ? 'ogg' : 'webm'}`);
+});
+
+/* ---------- Verzeichnis aller Transkripte (Einstellungen → Transkripte) ---------- */
+async function renderDir() {
+  const all = await db.list();
+  const q = $('dirSearch').value.trim().toLowerCase();
+  const hit = m => !q || [m.title, ...Object.values(m.names || {}), ...(m.items || []).map(i => i.text)].join(' ').toLowerCase().includes(q);
+  const list = all.filter(hit);
+  $('dirCount').textContent = all.length === 1 ? '1 Aufnahme' : all.length + ' Aufnahmen';
+  $('dirEmpty').hidden = list.length > 0;
+  $('dirEmpty').textContent = all.length ? 'Nichts gefunden.' : 'Noch keine Aufnahmen. Schalte unter „Automatik“ die Aufnahme ein.';
+  $('dirList').replaceChildren(...list.map(m => {
+    const title = m.title || defaultTitle(m.date);
+    const li = document.createElement('li');
+    const open = document.createElement('button'); open.className = 'entry';
+    const t = document.createElement('b'); t.textContent = title;
+    const info = document.createElement('span');
+    const names = Object.values(m.names || {}).filter(Boolean).join(', ');
+    info.textContent = [new Date(m.date).toLocaleDateString('de-DE'), 'Dauer ' + fmt(m.dur), m.items ? '✓ Transkript' : '○ noch kein Transkript', names].filter(Boolean).join(' · ');
+    const snip = document.createElement('small');
+    snip.textContent = m.items && m.items.length ? m.items.slice(0, 2).map(i => i.text).join(' ').slice(0, 140) + ' …' : '';
+    open.append(t, info, snip);
+    open.addEventListener('click', () => openTx(m));
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = '🗑';
+    del.setAttribute('aria-label', 'Löschen: ' + title);
+    del.addEventListener('click', async () => {
+      const blob = await db.audio(m.id);
+      await db.remove(m.id);
+      if (cur && cur.id === m.id) cur = null;
+      renderDir();
+      toast(`„${title}“ gelöscht.`, 'Rückgängig', async () => { await db.putMeta(m); if (blob) await db.putAudio(m.id, blob); renderDir(); });
+    });
+    li.append(open, del);
+    return li;
+  }));
+}
+$('dirSearch').addEventListener('input', renderDir);
+$('gear').addEventListener('click', renderDir);
+renderDir();
 
 // Beim Schließen der App eine laufende Aufnahme nicht stillschweigend verlieren
 window.addEventListener('beforeunload', e => { if (rec) { e.preventDefault(); e.returnValue = ''; } });
