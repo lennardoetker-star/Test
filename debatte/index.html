@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jugend debattiert Stoppuhr</title>
-<meta name="claude:search" content="Eine Stoppuhr für Debatten nach dem Format von Jugend debattiert, gemacht fürs iPad: eine große Hauptzeit für die ganze Debatte und daneben eigene Zeiten für Pro 1, Pro 2, Contra 1 und Contra 2. Man wählt die Runde (Eröffnungsrunde, Freie Aussprache, Schlussrunde), tippt die sprechende Person an und hört Glockensignale vor und bei Zeitende. Pro in Blau links, Contra in Rot rechts, alles auf einem Bildschirm. Fürs flach hingelegte iPad stehen die Contra-Kacheln gespiegelt gegenüber von Pro; ein Tippen auf eine Kachel startet die Zeit dieser Person. Auch bekannt als Debattier-Timer oder Zeitnehmer-App.">
+<meta name="claude:search" content="Eine Stoppuhr für Debatten nach dem Format von Jugend debattiert, gemacht fürs iPad: eine große Hauptzeit für die ganze Debatte und daneben eigene Zeiten für Pro 1, Pro 2, Contra 1 und Contra 2. Man wählt die Runde (Eröffnungsrunde, Freie Aussprache, Schlussrunde), tippt die sprechende Person an und hört Glockensignale vor und bei Zeitende. Pro in Blau links, Contra in Rot rechts, alles auf einem Bildschirm. In den Einstellungen gibt es auch einen Modus nur als Stoppuhr ohne Runden. Fürs flach hingelegte iPad stehen die Contra-Kacheln gespiegelt gegenüber von Pro; ein Tippen auf eine Kachel startet die Zeit dieser Person. Auch bekannt als Debattier-Timer oder Zeitnehmer-App.">
 <meta name="theme-color" content="#0f1420">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -77,6 +77,13 @@ button:active{transform:scale(.98)}
 @media (max-width:600px){.lab{display:none}.rd{width:auto}}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(640px,92vw);max-height:88dvh;overflow:auto;-webkit-user-select:text;user-select:text}
 dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog .mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:14px}
+dialog .mode label{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:11px;color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
+dialog .mode input{position:absolute;opacity:0;pointer-events:none}
+dialog .mode label:has(input:checked){background:var(--ink);color:var(--bg)}
+dialog .mode label:has(input:focus-visible){outline:3px solid var(--pro)}
+dialog.sw .db{display:none}
+.sw .tabs{display:none}
 dialog h2{margin:0 0 12px;font-size:22px}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
@@ -104,22 +111,26 @@ label.chk input{width:26px;height:26px}
 
 <dialog id="dlg">
   <h2>Einstellungen</h2>
+  <div class="mode" role="radiogroup" aria-label="Modus">
+    <label><input type="radio" name="mode" value="debatte"> Debatte mit Runden</label>
+    <label><input type="radio" name="mode" value="uhr"> Nur Stoppuhr</label>
+  </div>
   <div class="form">
     <label>Name Pro 1<input type="text" id="n_p1" placeholder="Name"></label>
     <label>Name Contra 1<input type="text" id="n_c1" placeholder="Name"></label>
     <label>Name Pro 2<input type="text" id="n_p2" placeholder="Name"></label>
     <label>Name Contra 2<input type="text" id="n_c2" placeholder="Name"></label>
-    <label>Eröffnungsrunde je Person (Sek.)<input type="number" inputmode="numeric" id="d_er" min="10" step="10"></label>
-    <label>Schlussrunde je Person (Sek.)<input type="number" inputmode="numeric" id="d_sr" min="10" step="10"></label>
-    <label>Freie Aussprache gesamt (Min.)<input type="number" inputmode="numeric" id="d_fa" min="1" step="1"></label>
-    <label>Vorwarnung vor Ende (Sek.)<input type="number" inputmode="numeric" id="d_w" min="0" step="5"></label>
-    <label class="chk"><input type="checkbox" id="snd"> Glockensignal (1× Vorwarnung, 2× Ende)</label>
+    <label class="db">Eröffnungsrunde je Person (Sek.)<input type="number" inputmode="numeric" id="d_er" min="10" step="10"></label>
+    <label class="db">Schlussrunde je Person (Sek.)<input type="number" inputmode="numeric" id="d_sr" min="10" step="10"></label>
+    <label class="db">Freie Aussprache gesamt (Min.)<input type="number" inputmode="numeric" id="d_fa" min="1" step="1"></label>
+    <label class="db">Vorwarnung vor Ende (Sek.)<input type="number" inputmode="numeric" id="d_w" min="0" step="5"></label>
+    <label class="chk db"><input type="checkbox" id="snd"> Glockensignal (1× Vorwarnung, 2× Ende)</label>
     <label class="chk"><input type="checkbox" id="flp"> Tisch-Ansicht: Contra gespiegelt (iPad flach zwischen Pro und Contra)</label>
   </div>
-  <p class="hint">Die Hauptzeit ist die Summe aller Runden (Standard 4 × 2 + 12 + 4 × 1 = 24 Minuten) und läuft, solange die Uhr läuft. Jede Person hat ihre eigene Zeit pro Runde: Kachel antippen, dann läuft die Zeit dieser Person; nochmal antippen = Pause; andere Kachel antippen = Wechsel.</p>
+  <p class="hint">Im Modus „Nur Stoppuhr“ gibt es keine Runden: Die Hauptzeit und die Zeiten der vier Personen zählen einfach hoch. Im Modus „Debatte“ ist die Hauptzeit die Summe aller Runden (Standard 4 × 2 + 12 + 4 × 1 = 24 Minuten) und läuft, solange die Uhr läuft. Jede Person hat ihre eigene Zeit pro Runde: Kachel antippen, dann läuft die Zeit dieser Person; nochmal antippen = Pause; andere Kachel antippen = Wechsel.</p>
   <div class="drow">
-    <button id="reset">Diese Runde zurücksetzen</button>
-    <button id="all">Ganze Debatte zurücksetzen</button>
+    <button id="reset">Zurücksetzen</button>
+    <button id="all">Alles zurücksetzen</button>
     <button id="close">Fertig</button>
   </div>
 </dialog>
@@ -132,14 +143,15 @@ const PH=[{k:'er',name:'Eröffnungsrunde',short:'Eröffnung'},{k:'fa',name:'Frei
 const $=id=>document.getElementById(id);
 const KEY='jd-stoppuhr-v1';
 const blank=()=>({p1:0,c1:0,p2:0,c2:0});
-const fresh=()=>({phase:0,active:'p1',used:{er:blank(),fa:blank(),sr:blank()},faTotal:0,main:0,fired:{}});
-let cfg={names:{p1:'',c1:'',p2:'',c2:''},er:120,fa:12,sr:60,w:15,snd:true,flip:true};
+const fresh=()=>({phase:0,active:'p1',used:{er:blank(),fa:blank(),sr:blank(),sw:blank()},faTotal:0,main:0,swMain:0,fired:{}});
+let cfg={names:{p1:'',c1:'',p2:'',c2:''},er:120,fa:12,sr:60,w:15,snd:true,flip:true,mode:'debatte'};
 let S=fresh();
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.assign(cfg,d.cfg||{});cfg.names={p1:'',c1:'',p2:'',c2:'',...(d.cfg&&d.cfg.names)};if(d.S&&d.S.used)S={...fresh(),...d.S}}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.assign(cfg,d.cfg||{});cfg.names={p1:'',c1:'',p2:'',c2:'',...(d.cfg&&d.cfg.names)};if(d.S&&d.S.used){S={...fresh(),...d.S};S.used.sw=S.used.sw||blank();S.swMain=S.swMain||0}}}catch(e){}
 let running=false,last=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg,S}))}catch(e){}};
 const sp=id=>SP.find(s=>s.id===id);
-const ph=()=>PH[S.phase].k;
+const ph=()=>cfg.mode==='uhr'?'sw':PH[S.phase].k;
+const free=()=>ph()==='fa'||ph()==='sw';
 const per=k=>k==='fa'?cfg.fa*60000:cfg[k]*1000;
 const mainLim=()=>(cfg.er*4+cfg.fa*60+cfg.sr*4)*1000;
 function fmt(ms){const neg=ms<0;const s=neg?Math.floor(-ms/1000):Math.ceil(ms/1000);return (neg?'+':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -161,6 +173,7 @@ async function wake(on){try{if(on&&navigator.wakeLock&&!lock){lock=await navigat
 
 const roundRem=()=>ph()==='fa'?per('fa')-S.faTotal:(S.active?per(ph())-S.used[ph()][S.active]:per(ph()));
 function signals(){
+  if(ph()==='sw')return;
   if(ph()!=='fa'&&!S.active)return;
   const rem=roundRem(),tag=ph()==='fa'?'fa':ph()+S.active;
   if(cfg.w>0&&rem<=cfg.w*1000&&rem>0&&!S.fired[tag+'w']){S.fired[tag+'w']=1;bell(1)}
@@ -179,18 +192,20 @@ function paint(){
   const k=ph(),fa=k==='fa',act=S.active?sp(S.active):null,lim=per(k);
   document.body.classList.toggle('flip',!!cfg.flip);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===S.phase));
-  $('app').className=(act?act.side:'none')+(fa?' fa':'');
-  const mrem=mainLim()-S.main,rr=roundRem();
+  const sw=k==='sw';
+  $('app').className=(act?act.side:'none')+(fa||sw?' fa':'')+(sw?' sw':'');
+  const mrem=mainLim()-S.main,rr=sw?0:roundRem();
   const rcls=rr<=0?'over':cfg.w>0&&rr<=cfg.w*1000&&(fa||act)?'warn':'';
-  const who=act?act.l:(fa?'niemand':'–');
-  const rd=`<small>${PH[S.phase].short}</small><span>${who}</span><span class="num ${rcls}">${fmt(rr)}</span>`;
+  const who=act?act.l:(fa||sw?'niemand':'–');
+  const rd=sw?`<small>Stoppuhr</small><span>${who}</span>`:`<small>${PH[S.phase].short}</small><span>${who}</span><span class="num ${rcls}">${fmt(rr)}</span>`;
   document.querySelectorAll('.clock').forEach(c=>{
-    const b=c.querySelector('.big');b.textContent=fmt(mrem);b.className='big num'+(mrem<0?' over':'');
+    const b=c.querySelector('.big');b.textContent=sw?up(S.swMain):fmt(mrem);b.className='big num'+(!sw&&mrem<0?' over':'');
     c.querySelector('.rd').innerHTML=rd;
   });
-  $('next').setAttribute('aria-label',fa?'Niemand spricht':'Nächste Person');
+  $('next').setAttribute('aria-label',fa||sw?'Niemand spricht':'Nächste Person');
   $('go').textContent=running?'Pause':'Start';
-  if(fa){const P=S.used.fa.p1+S.used.fa.p2,C=S.used.fa.c1+S.used.fa.c2,T=P+C,pp=T?Math.round(P/T*100):50;
+  $('reset').dataset.l=$('reset').classList.contains('armed')?$('reset').dataset.l:(sw?'Stoppuhr zurücksetzen':'Diese Runde zurücksetzen');if(!$('reset').classList.contains('armed'))$('reset').textContent=$('reset').dataset.l;
+  if(fa||sw){const U=S.used[k],P=U.p1+U.p2,C=U.c1+U.c2,T=P+C,pp=T?Math.round(P/T*100):50;
     document.querySelectorAll('.bal').forEach(e=>{e.querySelector('.bp').textContent=`Pro ${up(P)} · ${pp} %`;e.querySelector('.bc').textContent=`Contra ${up(C)} · ${100-pp} %`;
       e.querySelector('.bpi').style.width=pp+'%';e.querySelector('.bci').style.width=(100-pp)+'%'})}
   const u=S.used[k],ftot=Math.max(1,ORDER.reduce((a,id)=>a+u[id],0));
@@ -200,33 +215,34 @@ function paint(){
     $('st_'+id).textContent=on&&running?'❚❚ läuft':'▶ Start';
     $('nm_'+id).textContent=cfg.names[id]||' ';
     const v=$('v_'+id),b=$('b_'+id),x=$('s_'+id);
-    if(fa){
+    if(fa||sw){
       v.textContent=up(u[id]);v.className='v num';
       b.style.width=(u[id]/ftot*100)+'%';
-      x.textContent=Math.round(u[id]/ftot*100)+' % der Aussprache';
+      x.textContent=Math.round(u[id]/ftot*100)+(sw?' % der Redezeit':' % der Aussprache');
     }else{
       const r=lim-u[id];
       v.textContent=fmt(r);v.className='v num'+(r<0?' over':cfg.w>0&&r<=cfg.w*1000&&u[id]>0?' warn':'');
       b.style.width=Math.min(100,u[id]/lim*100)+'%';
       x.textContent=u[id]===0?'noch nicht gesprochen':r<0?'überzogen':'gesprochen '+up(u[id]);
     }
-    $('g_'+id).textContent='gesamt '+up(totalOf(id));
+    $('g_'+id).textContent=sw?'':'gesamt '+up(totalOf(id));
   });
 }
 
 function loop(now){
   if(!running)return;
   const dt=now-last;last=now;const k=ph();
-  S.main+=dt;
+  if(k==='sw'){S.swMain+=dt;if(S.active)S.used.sw[S.active]+=dt}
+  else{S.main+=dt;
   if(k==='fa'){S.faTotal+=dt;if(S.active)S.used.fa[S.active]+=dt}
-  else if(S.active)S.used[k][S.active]+=dt;
+  else if(S.active)S.used[k][S.active]+=dt;}
   signals();paint();requestAnimationFrame(loop);
 }
 setInterval(()=>{if(running)save()},1000);
 
 function start(){
   if(running)return;
-  if(ph()!=='fa'&&!S.active)return;
+  if(!free()&&!S.active)return;
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
   running=true;last=performance.now();wake(true);requestAnimationFrame(loop);paint();
 }
@@ -239,7 +255,7 @@ function select(id){
   if(running)paint();else start();
 }
 function next(){
-  if(ph()==='fa'){S.active=null;save();paint();return}
+  if(free()){S.active=null;save();paint();return}
   stop();const i=ORDER.indexOf(S.active);
   if(i>=0&&i<ORDER.length-1)S.active=ORDER[i+1];
   else if(i<0)S.active='p1';
@@ -260,7 +276,9 @@ document.querySelectorAll('.row').forEach(r=>r.addEventListener('click',e=>{cons
 $('go').addEventListener('click',toggle);
 $('next').addEventListener('click',next);
 $('reset').addEventListener('click',()=>arm($('reset'),()=>{
-  stop();const k=ph();S.main=Math.max(0,S.main-(k==='fa'?S.faTotal:ORDER.reduce((a,id)=>a+S.used[k][id],0)));
+  stop();const k=ph();
+  if(k==='sw'){S.used.sw=blank();S.swMain=0;S.active=null;save();paint();$('dlg').close();return}
+  S.main=Math.max(0,S.main-(k==='fa'?S.faTotal:ORDER.reduce((a,id)=>a+S.used[k][id],0)));
   S.used[k]=blank();if(k==='fa')S.faTotal=0;
   Object.keys(S.fired).forEach(t=>{if(t.startsWith(k))delete S.fired[t]});
   S.active=k==='fa'?null:'p1';save();paint();$('dlg').close();
@@ -271,6 +289,9 @@ $('close').addEventListener('click',()=>$('dlg').close());
 
 SP.forEach(s=>{const i=$('n_'+s.id);i.value=cfg.names[s.id];i.addEventListener('input',()=>{cfg.names[s.id]=i.value.trim();save();paint()})});
 [['d_er','er'],['d_fa','fa'],['d_sr','sr'],['d_w','w']].forEach(([el,k])=>{const i=$(el);i.value=cfg[k];i.addEventListener('change',()=>{const v=Number(i.value);if(v>=0&&isFinite(v)&&i.value!==''){cfg[k]=v;save();paint()}else i.value=cfg[k]})});
+document.querySelectorAll('input[name=mode]').forEach(r=>{r.checked=r.value===cfg.mode;r.addEventListener('change',()=>{
+  stop();cfg.mode=r.value;S.active=free()?null:(S.active||'p1');$('dlg').classList.toggle('sw',cfg.mode==='uhr');save();paint()})});
+$('dlg').classList.toggle('sw',cfg.mode==='uhr');
 $('snd').checked=cfg.snd;$('snd').addEventListener('change',()=>{cfg.snd=$('snd').checked;save();if(cfg.snd)bell(1)});
 $('flp').checked=cfg.flip;$('flp').addEventListener('change',()=>{cfg.flip=$('flp').checked;save();paint()});
 
