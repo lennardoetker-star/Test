@@ -30,7 +30,6 @@ button,input{font:inherit;color:inherit}
 button{min-height:48px;padding:0 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;cursor:pointer}
 button:active{transform:scale(.98)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--pro);outline-offset:2px}
-.armed{background:var(--over)!important;border-color:var(--over)!important;color:#fff!important}
 
 .bar{display:flex;flex:none;width:100%;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--c)}
@@ -81,7 +80,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pro);outline-of
 #app.none #go{background:var(--ink);color:var(--bg)}
 .ib{display:grid;place-items:center;width:52px;padding:0;font-size:18px}
 #resetMid{font-size:24px}
-.ib.armed{width:auto;padding:0 14px;font-size:16px!important}
 
 /* ---------- Personen-Kacheln ---------- */
 .sp{--c:var(--pro);display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-height:0;overflow:hidden;

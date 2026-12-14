@@ -1,7 +1,7 @@
 /* Jugend debattiert Stoppuhr */
 'use strict';
 {
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 
 /* ---------- Grunddaten ---------- */
 const SPEAKERS = [
@@ -153,7 +153,7 @@ function render() {
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', +b.dataset.round === S.phase));
   $('go').textContent = running ? 'Pause' : 'Start';
   $('next').setAttribute('aria-label', free ? 'Niemand spricht' : 'Nächste Person');
-  if (!$('reset').classList.contains('armed')) $('reset').textContent = sw ? 'Stoppuhr zurücksetzen' : 'Runde zurücksetzen';
+  $('reset').textContent = sw ? 'Stoppuhr zurücksetzen' : 'Runde zurücksetzen';
   $('resetMid').setAttribute('aria-label', sw ? 'Stoppuhr zurücksetzen' : 'Runde zurücksetzen');
 
   // Hauptzeit (oben gespiegelt und unten)
@@ -265,17 +265,6 @@ function resetRound() {
 }
 function resetAll() { stop(); S = freshState(); save(); render(); }
 
-/** Gefährliche Knöpfe brauchen zwei Tipper innerhalb von 3 Sekunden */
-function confirmTap(btn, action) {
-  if (btn.classList.contains('armed')) {
-    clearTimeout(btn.timer); btn.classList.remove('armed'); btn.textContent = btn.dataset.label;
-    action(); if ($('dlg').open) $('dlg').close(); return;
-  }
-  btn.dataset.label = btn.textContent;
-  btn.classList.add('armed'); btn.textContent = 'Sicher?';
-  btn.timer = setTimeout(() => { btn.classList.remove('armed'); btn.textContent = btn.dataset.label; }, 3000);
-}
-
 /* ---------- Bedienung ---------- */
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setRound(+b.dataset.round); });
 for (const row of ['rowC', 'rowP']) $(row).addEventListener('click', e => { const t = e.target.closest('.sp'); if (t) tapTile(t.dataset.id); });
@@ -285,7 +274,7 @@ $('gear').addEventListener('click', () => { stop(); $('dlg').showModal(); });
 $('close').addEventListener('click', () => $('dlg').close());
 $('reset').addEventListener('click', () => { resetRound(); $('dlg').close(); });
 $('resetMid').addEventListener('click', resetRound);
-$('all').addEventListener('click', () => confirmTap($('all'), resetAll));
+$('all').addEventListener('click', () => { resetAll(); $('dlg').close(); });
 
 document.addEventListener('keydown', e => {
   if ($('dlg').open || e.metaKey || e.ctrlKey || e.altKey) return;
