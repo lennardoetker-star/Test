@@ -31,6 +31,7 @@
     <button id="go">Start</button>
     <button id="next" class="ib" aria-label="Nächste Person">⏭︎</button>
     <button id="resetMid" class="ib" aria-label="Runde zurücksetzen">↺</button>
+    <button id="rec" class="rec" hidden>● Aufnahme</button>
     <button id="gear" class="ib" aria-label="Einstellungen">⚙︎</button>
   </nav>
   <div id="clkP"></div>
@@ -84,6 +85,13 @@
     <label class="chk db"><input type="checkbox" id="snd"> Glockensignal (1× Vorwarnung, 2× Ende)</label>
     <label class="chk"><input type="checkbox" id="flp"> Tisch-Ansicht: Contra gespiegelt</label>
   </div>
+  <p class="sub sec">Automatik: Aufnahme und Transkript</p>
+  <div class="form">
+    <label class="chk"><input type="checkbox" id="auto"> Aufnahme starten, sobald die Uhr läuft; danach Transkript mit Gemini erstellen</label>
+    <label class="full">Gemini-API-Schlüssel<input type="password" id="gkey" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  </div>
+  <p class="hint">Den Schlüssel gibt es kostenlos bei <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Die Aufnahme wird zum Transkribieren an Google gesendet: Alle, die aufgenommen werden, sollten vorher einverstanden sein. ● in der Mitte startet oder beendet die Aufnahme.</p>
+  <div class="drow"><button id="openTx">Letztes Transkript öffnen</button></div>
   <p class="hint">Kachel antippen: Die Zeit dieser Person läuft. Nochmal antippen: Pause. Andere Kachel: Wechsel. ↺ setzt die aktuelle Runde zurück. ⏭︎ geht zur nächsten Person, in der Freien Aussprache und im Stoppuhr-Modus heißt es „niemand spricht“.</p>
   <div class="drow">
     <button id="reset">Runde zurücksetzen</button>
@@ -93,6 +101,21 @@
   <p class="ver">Version <span id="ver"></span></p>
 </dialog>
 
+<dialog id="tx" class="wide">
+  <div class="txhead"><h2>Transkript</h2><span id="txMeta"></span></div>
+  <p id="txStatus" class="txstatus"></p>
+  <div id="txSum" class="txsum"></div>
+  <div id="txList" class="txlist"></div>
+  <div class="drow">
+    <button id="txCopy">Kopieren</button>
+    <button id="txSave">Als Text speichern</button>
+    <button id="txAudio">Aufnahme speichern</button>
+    <button id="txRun">Neu erstellen</button>
+    <button id="txClose" class="primary">Schließen</button>
+  </div>
+</dialog>
+
 <script src="js/app.js"></script>
+<script src="js/automatik.js"></script>
 </body>
 </html>

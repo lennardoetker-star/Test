@@ -1,7 +1,7 @@
 /* Jugend debattiert Stoppuhr */
 'use strict';
 {
-const VERSION = '1.2.1';
+const VERSION = '1.3.0';
 
 /* ---------- Grunddaten ---------- */
 const SPEAKERS = [
@@ -206,6 +206,7 @@ function tick(now) {
   if (r === 'sw') S.swMain += dt;
   else { S.main += dt; if (r === 'fa') S.faTotal += dt; }
   if (S.active) S.used[r][S.active] += dt;
+  hooks.tick(now, dt);
   checkBells();
   render();
   requestAnimationFrame(tick);
@@ -218,10 +219,11 @@ function start() {
   unlockAudio();
   running = true; last = performance.now();
   keepAwake(true);
+  hooks.start();
   requestAnimationFrame(tick);
   render();
 }
-function stop() { running = false; keepAwake(false); save(); render(); }
+function stop() { running = false; if (!hooks.busy()) keepAwake(false); save(); render(); }
 const toggle = () => (running ? stop() : start());
 
 /** Kachel antippen: diese Person läuft. Nochmal antippen: Pause. */
@@ -327,6 +329,16 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme
 applyTheme();
 $('flp').checked = cfg.flip;
 $('flp').addEventListener('change', () => { cfg.flip = $('flp').checked; save(); render(); });
+
+/* ---------- Schnittstelle für js/automatik.js ---------- */
+const hooks = { tick() {}, start() {}, busy: () => false };
+window.Stoppuhr = {
+  hooks, SPEAKERS, ROUNDS, up, keepAwake,
+  get state() { return S; },
+  get names() { return cfg.names; },
+  get running() { return running; },
+  round, stop,
+};
 
 /* ---------- Offline-Fähigkeit ---------- */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

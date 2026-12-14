@@ -17,6 +17,10 @@ Web-App zum Zeitnehmen bei Debatten nach dem Format von *Jugend debattiert*, gem
   - Glocke: 1× bei der Vorwarnung (Standard 15 s vor Ende), 2× bei Zeitende; Überziehung wird rot mit „+“ angezeigt
 - **Modus „Nur Stoppuhr“:** keine Runden, Hauptzeit und alle vier Personen zählen einfach hoch.
 - ↺ in der Mitte setzt die aktuelle Runde (bzw. die Stoppuhr) zurück.
+- **Automatik (Aufnahme + Transkript):** unter ⚙︎ einschalten und einen kostenlosen Gemini-API-Schlüssel eintragen (https://aistudio.google.com/apikey).
+  Sobald die Uhr läuft, nimmt die App auf; ● in der Mitte beendet die Aufnahme. Gemini erstellt dann das Transkript, und jeder Abschnitt wird über die Stoppuhr-Zeiten der Person zugeordnet, die gerade das Wort hatte.
+  Transkript kopieren oder als Text speichern, Aufnahme als Datei speichern. Die letzte Aufnahme bleibt auf dem Gerät gespeichert (IndexedDB).
+  Die Aufnahme wird dafür an Google gesendet – alle Beteiligten sollten einverstanden sein.
 - Darstellung unter ⚙︎: Auto (wie das iPad), Hell oder Dunkel.
 - Namen, Zeiten, Vorwarnung, Glocke und Spiegelung unter ⚙︎ einstellbar.
 - Stand und Einstellungen bleiben auf dem Gerät gespeichert (localStorage), auch nach dem Neuladen.
@@ -42,6 +46,7 @@ Seite in **Safari** öffnen → Teilen-Symbol → **„Zum Home-Bildschirm“**.
 index.html             Seite
 css/style.css          Aussehen
 js/app.js              Logik (Uhr, Runden, Glocke, Einstellungen)
+js/automatik.js        Aufnahme, Gemini-Transkript, Zuordnung zu den Personen
 sw.js                  Offline-Cache
 manifest.webmanifest   App-Name, Symbol, Vollbild
 icons/                 App-Symbole

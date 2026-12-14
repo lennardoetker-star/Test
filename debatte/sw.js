@@ -1,8 +1,8 @@
 // Offline-Cache: Beim ersten Besuch alles speichern. Danach immer zuerst frisch aus dem Netz
 // (damit Updates sofort ankommen), ohne Netz die gespeicherte Version.
-const CACHE = 'jd-stoppuhr-1.2.1';
+const CACHE = 'jd-stoppuhr-1.3.0';
 const FILES = [
-  './', './index.html', './css/style.css', './js/app.js', './manifest.webmanifest',
+  './', './index.html', './css/style.css', './js/app.js', './js/automatik.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './fonts/barlow-condensed-700.woff2', './fonts/inter-400.woff2', './fonts/inter-600.woff2', './fonts/inter-700.woff2',
 ];
