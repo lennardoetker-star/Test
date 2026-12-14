@@ -29,36 +29,32 @@ button{min-height:48px;border-radius:14px;border:1px solid var(--line);backgroun
 button:focus-visible,input:focus-visible{outline:3px solid var(--pro);outline-offset:2px}
 button:active{transform:scale(.98)}
 
-/* Tisch-Ansicht: Contra oben (gespiegelt), Mitte Uhr + Steuerung, Pro unten */
-#app{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:12px;
+/* Tisch-Ansicht, symmetrisch: Contra | Hauptzeit (gespiegelt) | Steuerung | Hauptzeit | Pro */
+#app{--c:var(--mute);height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr);gap:10px;
   padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:0}
+#app.pro{--c:var(--pro)}#app.con{--c:var(--con)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:0}
 .flip #rowC,.flip #clkC{transform:rotate(180deg)}
-#clkC{visibility:hidden}.flip #clkC{visibility:visible}
-#mid{--c:var(--mute);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
-#mid.pro{--c:var(--pro)}#mid.con{--c:var(--con)}
-.clock{background:var(--card);border:1px solid var(--line);border-bottom:6px solid var(--c);border-radius:20px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2px}
-.lab{font-weight:700;color:var(--mute);font-size:clamp(12px,1.7vmin,16px)}
-.big{font-size:clamp(52px,9vmin,112px)}
+#clkC{display:none}.flip #clkC{display:flex}
+.clock{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 18px;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,36px);flex-wrap:wrap;text-align:center}
+#clkP{border-bottom:5px solid var(--c)}#clkC{border-bottom:5px solid var(--c)}
+.lab{font-weight:700;color:var(--mute);font-size:clamp(13px,1.8vmin,17px);width:9em;text-align:right}
+.big{font-size:clamp(46px,8vmin,96px)}
 .big.over{color:var(--over)}
-.rd{font-weight:700;font-size:clamp(14px,2vmin,20px);color:var(--c)}
-.rd .num{font-size:1.5em;vertical-align:-.1em}
+.rd{font-weight:700;font-size:clamp(13px,1.8vmin,17px);color:var(--c);width:9em;text-align:left;line-height:1.15;display:grid;white-space:nowrap}
+.rd small{color:var(--mute);font-size:1em}
+.rd .num{font-size:1.9em}
 .rd .warn{color:var(--warn)}.rd .over{color:var(--over)}
-#ctl{display:grid;gap:8px;align-content:center;width:clamp(250px,32vw,360px)}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--card);border:1px solid var(--line);padding:3px;border-radius:14px}
-.tabs button{border:0;background:none;color:var(--mute);min-height:44px;padding:0 4px;font-size:14px}
+#ctl{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:2px;background:var(--card);border:1px solid var(--line);padding:3px;border-radius:14px}
+.tabs button{border:0;background:none;color:var(--mute);min-height:42px;padding:0 14px;font-size:15px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
-.btns{display:grid;grid-template-columns:1.6fr 1.1fr 1fr 48px;gap:6px}
-.btns button{padding:0 6px;font-size:14px}
-#go{min-height:52px;font-size:20px;background:var(--c);color:#fff;border:0}
-#mid.none #go{background:var(--ink);color:var(--bg)}
-#gear{font-size:20px}
+.ib{width:52px;padding:0;font-size:18px;display:grid;place-items:center}
+#go{width:96px;font-size:18px;background:var(--c);color:#fff;border:0}
+#app.none #go{background:var(--ink);color:var(--bg)}
 #reset.armed,#all.armed{background:var(--over);color:#fff;border-color:var(--over)}
 .bar{width:100%;height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:flex;flex:none}
 .bar i{display:block;height:100%;background:var(--c)}
-#bal{display:none;gap:3px}#bal.on{display:grid}
-#bal .t{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
-#bal .bar i:first-child{background:var(--pro)}#bal .bar i:last-child{background:var(--con)}
 
 .sp{--c:var(--pro);text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:12px 18px;border-radius:22px;
   border:3px solid var(--line);background:var(--card);font-weight:400;min-height:0;overflow:hidden}
@@ -73,9 +69,7 @@ button:active{transform:scale(.98)}
 .sp .v.warn{color:var(--warn)}.sp .v.over{color:var(--over)}
 .sp .s{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}
 
-@media (max-width:760px){
-  #mid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#ctl{grid-column:1/-1;grid-row:2;width:auto}
-}
+@media (max-width:600px){.lab{display:none}.rd{width:auto}}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(640px,92vw);max-height:88dvh;overflow:auto;-webkit-user-select:text;user-select:text}
 dialog::backdrop{background:rgb(0 0 0/.45)}
 dialog h2{margin:0 0 12px;font-size:22px}
@@ -90,25 +84,16 @@ label.chk input{width:26px;height:26px}
 </style>
 </head>
 <body>
-<div id="app">
+<div id="app" class="none">
 <section class="row" id="rowC"></section>
-<section id="mid" class="none">
-  <div class="clock" id="clkC" aria-hidden="true"><span class="lab">Hauptzeit</span><span class="big num">24:00</span><span class="rd"></span></div>
-  <div id="ctl">
-    <div class="tabs" role="tablist" id="tabs"></div>
-    <div id="bal">
-      <div class="t"><span style="color:var(--pro)" id="balP">Pro 0:00</span><span style="color:var(--con)" id="balC">Contra 0:00</span></div>
-      <div class="bar"><i id="balPi" style="width:50%"></i><i id="balCi" style="width:50%"></i></div>
-    </div>
-    <div class="btns">
-      <button id="go">Start</button>
-      <button id="next">Weiter</button>
-      <button id="reset">Reset</button>
-      <button id="gear" aria-label="Einstellungen">⚙︎</button>
-    </div>
-  </div>
-  <div class="clock" id="clkP"><span class="lab">Hauptzeit</span><span class="big num">24:00</span><span class="rd"></span></div>
-</section>
+<div class="clock" id="clkC" aria-hidden="true"><span class="lab">Hauptzeit</span><span class="big num">24:00</span><span class="rd"></span></div>
+<nav id="ctl">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <button id="go">Start</button>
+  <button id="next" class="ib" aria-label="Nächste Person">⏭︎</button>
+  <button id="gear" class="ib" aria-label="Einstellungen">⚙︎</button>
+</nav>
+<div class="clock" id="clkP"><span class="lab">Hauptzeit</span><span class="big num">24:00</span><span class="rd"></span></div>
 <section class="row" id="rowP"></section>
 </div>
 
@@ -128,6 +113,7 @@ label.chk input{width:26px;height:26px}
   </div>
   <p class="hint">Die Hauptzeit ist die Summe aller Runden (Standard 4 × 2 + 12 + 4 × 1 = 24 Minuten) und läuft, solange die Uhr läuft. Jede Person hat ihre eigene Zeit pro Runde: Kachel antippen, dann läuft die Zeit dieser Person; nochmal antippen = Pause; andere Kachel antippen = Wechsel.</p>
   <div class="drow">
+    <button id="reset">Diese Runde zurücksetzen</button>
     <button id="all">Ganze Debatte zurücksetzen</button>
     <button id="close">Fertig</button>
   </div>
@@ -188,16 +174,16 @@ function paint(){
   const k=ph(),fa=k==='fa',act=S.active?sp(S.active):null,lim=per(k);
   document.body.classList.toggle('flip',!!cfg.flip);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===S.phase));
-  $('mid').className=act?act.side:'none';
+  $('app').className=act?act.side:'none';
   const mrem=mainLim()-S.main,rr=roundRem();
   const rcls=rr<=0?'over':cfg.w>0&&rr<=cfg.w*1000&&(fa||act)?'warn':'';
   const who=act?act.l:(fa?'niemand':'–');
-  const rd=`${fa?'Freie Aussprache':PH[S.phase].short} · ${who} · <span class="num ${rcls}">${fmt(rr)}</span>`;
+  const rd=`<small>${PH[S.phase].short}</small><span>${who}</span><span class="num ${rcls}">${fmt(rr)}</span>`;
   document.querySelectorAll('.clock').forEach(c=>{
     const b=c.querySelector('.big');b.textContent=fmt(mrem);b.className='big num'+(mrem<0?' over':'');
     c.querySelector('.rd').innerHTML=rd;
   });
-  $('next').textContent=fa?'Niemand':'Weiter';
+  $('next').setAttribute('aria-label',fa?'Niemand spricht':'Nächste Person');
   $('go').textContent=running?'Pause':'Start';
   const u=S.used[k],ftot=Math.max(1,ORDER.reduce((a,id)=>a+u[id],0));
   SP.forEach(s=>{
@@ -218,10 +204,6 @@ function paint(){
     }
     $('g_'+id).textContent='gesamt '+up(totalOf(id));
   });
-  $('bal').className=fa?'on':'';
-  if(fa){const p=S.used.fa.p1+S.used.fa.p2,c=S.used.fa.c1+S.used.fa.c2,t=Math.max(1,p+c);
-    $('balP').textContent='Pro '+up(p);$('balC').textContent='Contra '+up(c);
-    $('balPi').style.width=(p+c?p/t*100:50)+'%';$('balCi').style.width=(p+c?c/t*100:50)+'%'}
 }
 
 function loop(now){
@@ -273,7 +255,7 @@ $('reset').addEventListener('click',()=>arm($('reset'),()=>{
   stop();const k=ph();S.main=Math.max(0,S.main-(k==='fa'?S.faTotal:ORDER.reduce((a,id)=>a+S.used[k][id],0)));
   S.used[k]=blank();if(k==='fa')S.faTotal=0;
   Object.keys(S.fired).forEach(t=>{if(t.startsWith(k))delete S.fired[t]});
-  S.active=k==='fa'?null:'p1';save();paint();
+  S.active=k==='fa'?null:'p1';save();paint();$('dlg').close();
 }));
 $('all').addEventListener('click',()=>arm($('all'),()=>{stop();S=fresh();save();paint();$('dlg').close()}));
 $('gear').addEventListener('click',()=>{stop();$('dlg').showModal()});
