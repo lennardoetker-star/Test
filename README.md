@@ -19,3 +19,8 @@ Die Vokabeln werden auf dem Gerät gespeichert (localStorage).
 ## KI (optional)
 
 Unter **Einstellungen** einen kostenlosen Gemini-API-Schlüssel von https://aistudio.google.com/apikey eintragen. Dann liest Gemini die Fotos, ordnet Zeilen zu, korrigiert Fehler und entfernt Nicht-Vokabeln.
+
+## Jugend debattiert · Stoppuhr
+
+Unter `debatte/` (online: `https://lennardoetker-star.github.io/Test/debatte/`) liegt eine Stoppuhr für Debatten mit Pro 1, Pro 2, Contra 1 und Contra 2:
+Eröffnungsrunde (2 Min. je Person), Freie Aussprache (12 Min. gesamt, Redeanteile pro Person) und Schlussrunde (1 Min. je Person), mit Glockensignal. Zeiten und Namen sind einstellbar.

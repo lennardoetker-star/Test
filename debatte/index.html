@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jugend debattiert Stoppuhr</title>
+<meta name="claude:search" content="Eine Stoppuhr für Debatten nach dem Format von Jugend debattiert mit vier Rednern: Pro 1, Pro 2, Contra 1 und Contra 2. Man wählt die Runde (Eröffnungsrunde, Freie Aussprache, Schlussrunde), startet die Zeit für den jeweiligen Redner und hört Glockensignale kurz vor und bei Zeitende. Große Zeitanzeige, Pro in Blau, Contra in Rot, Redeanteile als Balken. Auch bekannt als Debattier-Timer oder Zeitnehmer-App.">
+<meta name="theme-color" content="#0f1420">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f8,#0f1420);--card:light-dark(#fff,#181f2e);--ink:light-dark(#121722,#eef1f7);--mute:light-dark(#5b6476,#9aa3b5);--line:light-dark(#dde1ea,#2a3346);
+--pro:light-dark(#1d5bd8,#5b8cff);--con:light-dark(#d33a2c,#ff6b5c);--warn:#f2a900;--over:light-dark(#c4161c,#ff4d4f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font:700 clamp(24px,4vw,34px)/1.05 "Barlow Condensed",Inter,sans-serif;margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pro);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;background:var(--card);border:1px solid var(--line);padding:4px;border-radius:14px}
+.tabs button{border:0;background:none;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#stage{--c:var(--pro);background:var(--card);border:1px solid var(--line);border-top:8px solid var(--c);border-radius:20px;padding:20px clamp(16px,4vw,40px) 24px;display:grid;gap:10px;text-align:center}
+#stage.con{--c:var(--con)}#stage.none{--c:var(--mute)}
+#who{font-weight:700;font-size:clamp(18px,3vw,24px);color:var(--c)}
+#who small{color:var(--mute);font-weight:400}
+#big{font:700 clamp(96px,24vw,230px)/0.95 "Barlow Condensed",Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#big.warn{color:var(--warn)}#big.over{color:var(--over)}
+#note{color:var(--mute);min-height:1.5em}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;background:var(--c)}
+.ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
+#go{min-width:180px;min-height:56px;font-size:20px;background:var(--c);color:#fff;border:0}
+#reset.armed{background:var(--over);color:#fff;border-color:var(--over)}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.colh{font-weight:700;font-size:20px;padding-left:4px}
+.colh.pro{color:var(--pro)}.colh.con{color:var(--con)}
+.sp{--c:var(--pro);text-align:left;display:grid;gap:6px;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);min-height:120px;font-weight:400}
+.sp.con{--c:var(--con)}
+.sp[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.sp .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sp b{color:var(--c);font-size:18px}
+.sp kbd{font:12px Inter,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.sp .n{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp .v{font:700 40px/1 "Barlow Condensed",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.sp .v.over{color:var(--over)}
+.sp .s{font-size:13px;color:var(--mute)}
+#bal{display:none;gap:6px}#bal.on{display:grid}
+#bal .bar{height:18px}#bal .bar i:first-child{background:var(--pro)}#bal .bar i:last-child{background:var(--con)}
+#bal .t{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=number]{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px}
+label.chk input{width:22px;height:22px}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .2s linear}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Jugend debattiert · Stoppuhr</h1>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</header>
+
+<section id="stage">
+  <div id="who">Pro 1</div>
+  <div id="big">2:00</div>
+  <div class="bar"><i id="prog" style="width:0%"></i></div>
+  <div id="note"></div>
+  <div class="ctl">
+    <button id="go">Start</button>
+    <button id="next">Nächste Person</button>
+    <button id="reset">Runde zurücksetzen</button>
+  </div>
+</section>
+
+<section id="bal">
+  <div class="t"><span style="color:var(--pro)" id="balP">Pro 0:00</span><span>Redeanteile Freie Aussprache</span><span style="color:var(--con)" id="balC">Contra 0:00</span></div>
+  <div class="bar"><i id="balPi" style="width:50%"></i><i id="balCi" style="width:50%"></i></div>
+</section>
+
+<section id="grid">
+  <div class="colh pro">Pro</div><div class="colh con">Contra</div>
+</section>
+
+<details>
+  <summary>Namen, Zeiten und Signal</summary>
+  <div class="form">
+    <label>Pro 1<input type="text" id="n_p1" placeholder="Name"></label>
+    <label>Contra 1<input type="text" id="n_c1" placeholder="Name"></label>
+    <label>Pro 2<input type="text" id="n_p2" placeholder="Name"></label>
+    <label>Contra 2<input type="text" id="n_c2" placeholder="Name"></label>
+    <label>Eröffnungsrunde je Person (Sekunden)<input type="number" id="d_er" min="10" step="10"></label>
+    <label>Freie Aussprache gesamt (Minuten)<input type="number" id="d_fa" min="1" step="1"></label>
+    <label>Schlussrunde je Person (Sekunden)<input type="number" id="d_sr" min="10" step="10"></label>
+    <label>Vorwarnung (Sekunden vor Ende)<input type="number" id="d_w" min="0" step="5"></label>
+    <label class="chk"><input type="checkbox" id="snd"> Glockensignal (1× Vorwarnung, 2× Ende)</label>
+    <button id="all">Ganze Debatte zurücksetzen</button>
+  </div>
+  <p class="hint">Tastatur: Leertaste = Start/Pause · Enter = nächste Person · 1–4 = Pro 1, Pro 2, Contra 1, Contra 2 auswählen. In der Freien Aussprache die Person antippen, die gerade spricht; die Gesamtzeit läuft weiter.</p>
+</details>
+</main>
+
+<script>
+{
+const SP=[{id:'p1',l:'Pro 1',side:'pro',k:'1'},{id:'c1',l:'Contra 1',side:'con',k:'3'},{id:'p2',l:'Pro 2',side:'pro',k:'2'},{id:'c2',l:'Contra 2',side:'con',k:'4'}];
+const ORDER=['p1','c1','p2','c2'];
+const GRID=['p1','c1','p2','c2'];
+const PH=[{k:'er',name:'Eröffnungsrunde'},{k:'fa',name:'Freie Aussprache'},{k:'sr',name:'Schlussrunde'}];
+const $=id=>document.getElementById(id);
+const KEY='jd-stoppuhr-v1';
+const blank=()=>({p1:0,c1:0,p2:0,c2:0});
+const fresh=()=>({phase:0,active:'p1',used:{er:blank(),fa:blank(),sr:blank()},faTotal:0,fired:{}});
+let cfg={names:{p1:'',c1:'',p2:'',c2:''},er:120,fa:12,sr:60,w:15,snd:true};
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.assign(cfg,d.cfg||{});cfg.names={...{p1:'',c1:'',p2:'',c2:''},...(d.cfg&&d.cfg.names)};if(d.S&&d.S.used)S={...fresh(),...d.S}}}catch(e){}
+let running=false,last=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg,S}))}catch(e){}};
+const sp=id=>SP.find(s=>s.id===id);
+const ph=()=>PH[S.phase].k;
+const limit=()=>ph()==='fa'?cfg.fa*60000:cfg[ph()]*1000;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmt(ms){
+  const neg=ms<0;let s=neg?Math.floor(-ms/1000):Math.ceil(ms/1000);
+  return (neg?'+':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+function up(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+
+/* Glocke */
+let ac=null;
+function bell(n){
+  if(!cfg.snd)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    for(let i=0;i<n;i++){
+      const t=ac.currentTime+i*0.45;
+      [[880,.5],[1320,.25],[2200,.12]].forEach(([f,v])=>{
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.type='sine';o.frequency.value=f;
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.2);
+        o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.3);
+      });
+    }
+  }catch(e){}
+}
+
+/* Wach halten */
+let lock=null;
+async function wake(on){try{if(on&&navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(!on&&lock){lock.release();lock=null}}catch(e){}}
+
+function remaining(){
+  return ph()==='fa'?limit()-S.faTotal:limit()-S.used[ph()][S.active];
+}
+function signals(){
+  const rem=remaining();
+  const tag=ph()==='fa'?'fa':ph()+S.active;
+  if(cfg.w>0&&rem<=cfg.w*1000&&rem>0&&!S.fired[tag+'w']){S.fired[tag+'w']=1;bell(1)}
+  if(rem<=0&&!S.fired[tag+'e']){S.fired[tag+'e']=1;S.fired[tag+'w']=1;bell(2)}
+}
+
+/* Aufbau */
+$('tabs').innerHTML=PH.map((p,i)=>`<button role="tab" data-i="${i}">${p.name}</button>`).join('');
+$('grid').insertAdjacentHTML('beforeend',GRID.map(id=>{const s=sp(id);return `<button class="sp ${s.side}" data-id="${id}" aria-pressed="false"><span class="t"><b>${s.l}</b><kbd>${s.k}</kbd></span><span class="n" id="nm_${id}"></span><span class="v" id="v_${id}">0:00</span><span class="bar"><i id="b_${id}" style="width:0%"></i></span><span class="s" id="s_${id}"></span></button>`}).join(''));
+
+function paint(){
+  const k=ph(),fa=k==='fa',act=S.active?sp(S.active):null,lim=limit();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===S.phase));
+  const st=$('stage');st.className=act?act.side:'none';
+  const rem=remaining();
+  $('big').textContent=fmt(rem);
+  $('big').className=rem<=0?'over':(cfg.w>0&&rem<=cfg.w*1000?'warn':'');
+  const nm=act&&cfg.names[act.id];
+  if(fa){
+    $('who').innerHTML=act?`Es spricht: ${act.l}${nm?` <small>· ${esc(nm)}</small>`:''}`:'Freie Aussprache <small>· niemand ausgewählt</small>';
+    $('note').textContent=`Gesamtzeit ${cfg.fa}:00 · Person antippen, die spricht`;
+    $('next').textContent='Niemand spricht';
+  }else{
+    $('who').innerHTML=act?`${act.l}${nm?` <small>· ${esc(nm)}</small>`:''}`:'Person auswählen';
+    $('note').textContent=`${PH[S.phase].name} · Redezeit ${fmt(lim)} je Person · Reihenfolge Pro 1, Contra 1, Pro 2, Contra 2`;
+    $('next').textContent='Nächste Person';
+  }
+  $('prog').style.width=Math.min(100,(1-rem/lim)*100)+'%';
+  $('go').textContent=running?'Pause':(rem<lim?'Weiter':'Start');
+  const u=S.used[k],tot=fa?Math.max(1,ORDER.reduce((a,id)=>a+u[id],0)):lim;
+  SP.forEach(s=>{
+    const id=s.id,el=document.querySelector(`.sp[data-id="${id}"]`);
+    el.setAttribute('aria-pressed',S.active===id);
+    $('nm_'+id).textContent=cfg.names[id]||' ';
+    const v=$('v_'+id),b=$('b_'+id),x=$('s_'+id);
+    if(fa){
+      v.textContent=up(u[id]);v.className='v';
+      b.style.width=(u[id]/tot*100)+'%';
+      x.textContent=Math.round(u[id]/tot*100)+' % der Redezeit';
+    }else{
+      const r=lim-u[id];
+      v.textContent=fmt(r);v.className='v'+(r<0?' over':'');
+      b.style.width=Math.min(100,u[id]/lim*100)+'%';
+      x.textContent=u[id]===0?'noch nicht gesprochen':r<0?'Zeit überzogen':`gesprochen ${up(u[id])}`;
+    }
+  });
+  $('bal').className=fa?'on':'';
+  if(fa){
+    const p=S.used.fa.p1+S.used.fa.p2,c=S.used.fa.c1+S.used.fa.c2,t=Math.max(1,p+c);
+    $('balP').textContent='Pro '+up(p);$('balC').textContent='Contra '+up(c);
+    $('balPi').style.width=(p+c?p/t*100:50)+'%';$('balCi').style.width=(p+c?c/t*100:50)+'%';
+  }
+}
+
+function loop(now){
+  if(!running)return;
+  const dt=now-last;last=now;
+  const k=ph();
+  if(k==='fa'){S.faTotal+=dt;if(S.active)S.used.fa[S.active]+=dt}
+  else if(S.active)S.used[k][S.active]+=dt;
+  signals();paint();
+  requestAnimationFrame(loop);
+}
+let saver=setInterval(()=>{if(running)save()},1000);
+
+function start(){
+  if(running)return;
+  if(ph()!=='fa'&&!S.active)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  running=true;last=performance.now();wake(true);requestAnimationFrame(loop);paint();
+}
+function stop(){running=false;wake(false);save();paint()}
+function toggle(){running?stop():start()}
+function select(id){
+  if(ph()==='fa'){S.active=S.active===id?null:id;paint();save();return}
+  if(S.active!==id){stop();S.active=id;save();paint()}
+}
+function next(){
+  if(ph()==='fa'){S.active=null;paint();save();return}
+  stop();
+  const i=ORDER.indexOf(S.active);
+  if(i<ORDER.length-1)S.active=ORDER[i+1];
+  else if(S.phase<2){S.phase++;S.active=ph()==='fa'?null:'p1'}
+  save();paint();
+}
+function setPhase(i){stop();S.phase=i;S.active=ph()==='fa'?null:(ORDER.find(id=>S.used[ph()][id]<limit())||'p1');save();paint()}
+
+let armed=null;
+function arm(btn,label,fn){
+  if(armed===btn){clearTimeout(btn._t);btn.classList.remove('armed');btn.textContent=label;armed=null;fn();return}
+  armed=btn;btn.classList.add('armed');btn.textContent='Wirklich?';
+  btn._t=setTimeout(()=>{btn.classList.remove('armed');btn.textContent=label;armed=null},3000);
+}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPhase(+b.dataset.i)});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.sp');if(b)select(b.dataset.id)});
+$('go').addEventListener('click',toggle);
+$('next').addEventListener('click',next);
+$('reset').addEventListener('click',()=>arm($('reset'),'Runde zurücksetzen',()=>{
+  stop();const k=ph();S.used[k]=blank();if(k==='fa')S.faTotal=0;
+  Object.keys(S.fired).forEach(t=>{if(t.startsWith(k))delete S.fired[t]});
+  S.active=k==='fa'?null:'p1';save();paint();
+}));
+$('all').addEventListener('click',()=>arm($('all'),'Ganze Debatte zurücksetzen',()=>{stop();S=fresh();save();paint()}));
+
+/* Einstellungen */
+SP.forEach(s=>{const i=$('n_'+s.id);i.value=cfg.names[s.id];i.addEventListener('input',()=>{cfg.names[s.id]=i.value.trim();save();paint()})});
+[['d_er','er'],['d_fa','fa'],['d_sr','sr'],['d_w','w']].forEach(([el,k])=>{const i=$(el);i.value=cfg[k];i.addEventListener('change',()=>{const v=Number(i.value);if(v>=0&&isFinite(v)){cfg[k]=v;save();paint()}else i.value=cfg[k]})});
+$('snd').checked=cfg.snd;$('snd').addEventListener('change',()=>{cfg.snd=$('snd').checked;save();if(cfg.snd)bell(1)});
+
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.code==='Space'){e.preventDefault();toggle()}
+  else if(e.key==='Enter'&&!e.target.matches('button')){e.preventDefault();next()}
+  else{const s=SP.find(s=>s.k===e.key);if(s)select(s.id)}
+});
+document.addEventListener('visibilitychange',()=>{if(running&&document.visibilityState==='visible')wake(true)});
+
+paint();
+}
+</script>
+</body>
+</html>
