@@ -55,6 +55,11 @@ button:active{transform:scale(.98)}
 #reset.armed,#all.armed{background:var(--over);color:#fff;border-color:var(--over)}
 .bar{width:100%;height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:flex;flex:none}
 .bar i{display:block;height:100%;background:var(--c)}
+.bal{display:none;flex-basis:100%;gap:2px;max-width:620px;padding-bottom:4px}
+.fa .bal{display:grid}
+.bal .t{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.bal .t span:first-child{color:var(--pro)}.bal .t span:last-child{color:var(--con)}
+.bal .bar{height:12px}.bal .bar i:first-child{background:var(--pro)}.bal .bar i:last-child{background:var(--con)}
 
 .sp{--c:var(--pro);text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:12px 18px;border-radius:22px;
   border:3px solid var(--line);background:var(--card);font-weight:400;min-height:0;overflow:hidden}
@@ -86,14 +91,14 @@ label.chk input{width:26px;height:26px}
 <body>
 <div id="app" class="none">
 <section class="row" id="rowC"></section>
-<div class="clock" id="clkC" aria-hidden="true"><span class="lab">Hauptzeit</span><span class="big num">24:00</span><span class="rd"></span></div>
+<div class="clock" id="clkC" aria-hidden="true"><span class="lab">Hauptzeit</span><span class="big num">24:00</span><span class="rd"></span><div class="bal"><div class="t"><span class="bp">Pro 0:00 · 50 %</span><span class="bc">Contra 0:00 · 50 %</span></div><div class="bar"><i class="bpi" style="width:50%"></i><i class="bci" style="width:50%"></i></div></div></div>
 <nav id="ctl">
   <div class="tabs" role="tablist" id="tabs"></div>
   <button id="go">Start</button>
   <button id="next" class="ib" aria-label="Nächste Person">⏭︎</button>
   <button id="gear" class="ib" aria-label="Einstellungen">⚙︎</button>
 </nav>
-<div class="clock" id="clkP"><span class="lab">Hauptzeit</span><span class="big num">24:00</span><span class="rd"></span></div>
+<div class="clock" id="clkP"><span class="lab">Hauptzeit</span><span class="big num">24:00</span><span class="rd"></span><div class="bal"><div class="t"><span class="bp">Pro 0:00 · 50 %</span><span class="bc">Contra 0:00 · 50 %</span></div><div class="bar"><i class="bpi" style="width:50%"></i><i class="bci" style="width:50%"></i></div></div></div>
 <section class="row" id="rowP"></section>
 </div>
 
@@ -174,7 +179,7 @@ function paint(){
   const k=ph(),fa=k==='fa',act=S.active?sp(S.active):null,lim=per(k);
   document.body.classList.toggle('flip',!!cfg.flip);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===S.phase));
-  $('app').className=act?act.side:'none';
+  $('app').className=(act?act.side:'none')+(fa?' fa':'');
   const mrem=mainLim()-S.main,rr=roundRem();
   const rcls=rr<=0?'over':cfg.w>0&&rr<=cfg.w*1000&&(fa||act)?'warn':'';
   const who=act?act.l:(fa?'niemand':'–');
@@ -185,6 +190,9 @@ function paint(){
   });
   $('next').setAttribute('aria-label',fa?'Niemand spricht':'Nächste Person');
   $('go').textContent=running?'Pause':'Start';
+  if(fa){const P=S.used.fa.p1+S.used.fa.p2,C=S.used.fa.c1+S.used.fa.c2,T=P+C,pp=T?Math.round(P/T*100):50;
+    document.querySelectorAll('.bal').forEach(e=>{e.querySelector('.bp').textContent=`Pro ${up(P)} · ${pp} %`;e.querySelector('.bc').textContent=`Contra ${up(C)} · ${100-pp} %`;
+      e.querySelector('.bpi').style.width=pp+'%';e.querySelector('.bci').style.width=(100-pp)+'%'})}
   const u=S.used[k],ftot=Math.max(1,ORDER.reduce((a,id)=>a+u[id],0));
   SP.forEach(s=>{
     const id=s.id,on=S.active===id;
