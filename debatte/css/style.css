@@ -80,6 +80,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pro);outline-of
 #go{width:96px;border:0;background:var(--c);color:#fff;font-size:18px}
 #app.none #go{background:var(--ink);color:var(--bg)}
 .ib{display:grid;place-items:center;width:52px;padding:0;font-size:18px}
+#resetMid{font-size:24px}
+.ib.armed{width:auto;padding:0 14px;font-size:16px!important}
 
 /* ---------- Personen-Kacheln ---------- */
 .sp{--c:var(--pro);display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-height:0;overflow:hidden;

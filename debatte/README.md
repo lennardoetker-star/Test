@@ -16,6 +16,7 @@ Web-App zum Zeitnehmen bei Debatten nach dem Format von *Jugend debattiert*, gem
   - Hauptzeit = Summe aller Runden (Standard 24:00)
   - Glocke: 1× bei der Vorwarnung (Standard 15 s vor Ende), 2× bei Zeitende; Überziehung wird rot mit „+“ angezeigt
 - **Modus „Nur Stoppuhr“:** keine Runden, Hauptzeit und alle vier Personen zählen einfach hoch.
+- ↺ in der Mitte setzt die aktuelle Runde (bzw. die Stoppuhr) zurück; zur Sicherheit zweimal tippen.
 - Namen, Zeiten, Vorwarnung, Glocke und Spiegelung unter ⚙︎ einstellbar.
 - Stand und Einstellungen bleiben auf dem Gerät gespeichert (localStorage), auch nach dem Neuladen.
 - Bildschirm bleibt an, solange die Uhr läuft (falls der Browser es unterstützt).

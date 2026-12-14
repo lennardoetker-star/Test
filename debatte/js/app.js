@@ -1,7 +1,7 @@
 /* Jugend debattiert Stoppuhr */
 'use strict';
 {
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 /* ---------- Grunddaten ---------- */
 const SPEAKERS = [
@@ -153,6 +153,7 @@ function render() {
   $('go').textContent = running ? 'Pause' : 'Start';
   $('next').setAttribute('aria-label', free ? 'Niemand spricht' : 'Nächste Person');
   if (!$('reset').classList.contains('armed')) $('reset').textContent = sw ? 'Stoppuhr zurücksetzen' : 'Runde zurücksetzen';
+  $('resetMid').setAttribute('aria-label', sw ? 'Stoppuhr zurücksetzen' : 'Runde zurücksetzen');
 
   // Hauptzeit (oben gespiegelt und unten)
   const mainLeft = mainLimit() - S.main, left = roundLeft();
@@ -266,8 +267,8 @@ function resetAll() { stop(); S = freshState(); save(); render(); }
 /** Gefährliche Knöpfe brauchen zwei Tipper innerhalb von 3 Sekunden */
 function confirmTap(btn, action) {
   if (btn.classList.contains('armed')) {
-    clearTimeout(btn.timer); btn.classList.remove('armed');
-    action(); $('dlg').close(); return;
+    clearTimeout(btn.timer); btn.classList.remove('armed'); btn.textContent = btn.dataset.label;
+    action(); if ($('dlg').open) $('dlg').close(); return;
   }
   btn.dataset.label = btn.textContent;
   btn.classList.add('armed'); btn.textContent = 'Sicher?';
@@ -282,6 +283,7 @@ $('next').addEventListener('click', next);
 $('gear').addEventListener('click', () => { stop(); $('dlg').showModal(); });
 $('close').addEventListener('click', () => $('dlg').close());
 $('reset').addEventListener('click', () => confirmTap($('reset'), resetRound));
+$('resetMid').addEventListener('click', () => confirmTap($('resetMid'), resetRound));
 $('all').addEventListener('click', () => confirmTap($('all'), resetAll));
 
 document.addEventListener('keydown', e => {
