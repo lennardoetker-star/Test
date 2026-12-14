@@ -18,10 +18,11 @@
 </head>
 <body>
 
-<!-- Tisch-Ansicht von oben nach unten: Contra (gespiegelt) · Hauptzeit (gespiegelt) · Steuerung · Hauptzeit · Pro -->
+<!-- Tisch-Ansicht von oben nach unten: obere Seite (gespiegelt) · Hauptzeit (gespiegelt) · Steuerung · Hauptzeit · untere Seite.
+     Wer oben/unten und links/rechts sitzt, steht im Sitzplan (Einstellungen). -->
 <main id="app" class="none">
-  <section class="row" id="rowC" aria-label="Contra"></section>
-  <div id="clkC" aria-hidden="true"></div>
+  <section class="row" id="rowTop" aria-label="Obere Seite"></section>
+  <div id="clkTop" aria-hidden="true"></div>
   <nav id="ctl" aria-label="Steuerung">
     <div class="tabs" role="tablist" id="tabs">
       <button role="tab" data-round="0">Eröffnung</button>
@@ -34,8 +35,8 @@
     <button id="rec" class="rec" hidden>● Aufnahme</button>
     <button id="gear" class="ib" aria-label="Einstellungen">⚙︎</button>
   </nav>
-  <div id="clkP"></div>
-  <section class="row" id="rowP" aria-label="Pro"></section>
+  <div id="clkBottom"></div>
+  <section class="row" id="rowBottom" aria-label="Untere Seite"></section>
 </main>
 
 <template id="tplClock">
@@ -61,57 +62,87 @@
 </template>
 
 <dialog id="dlg">
-  <h2>Einstellungen</h2>
-  <p class="sub">Modus</p>
-  <div class="mode" role="radiogroup" aria-label="Modus">
-    <label><input type="radio" name="mode" value="debatte"> Debatte mit Runden</label>
-    <label><input type="radio" name="mode" value="uhr"> Nur Stoppuhr</label>
-  </div>
-  <p class="sub">Darstellung</p>
-  <div class="mode three" role="radiogroup" aria-label="Darstellung">
-    <label><input type="radio" name="theme" value="auto"> Auto</label>
-    <label><input type="radio" name="theme" value="light"> Hell</label>
-    <label><input type="radio" name="theme" value="dark"> Dunkel</label>
-  </div>
-  <div class="form">
-    <label>Name Pro 1<input type="text" id="n_p1" placeholder="Name" autocomplete="off"></label>
-    <label>Name Contra 1<input type="text" id="n_c1" placeholder="Name" autocomplete="off"></label>
-    <label>Name Pro 2<input type="text" id="n_p2" placeholder="Name" autocomplete="off"></label>
-    <label>Name Contra 2<input type="text" id="n_c2" placeholder="Name" autocomplete="off"></label>
-    <label class="db">Eröffnung je Person (Sek.)<input type="number" inputmode="numeric" id="d_er" min="10" step="10"></label>
-    <label class="db">Schluss je Person (Sek.)<input type="number" inputmode="numeric" id="d_sr" min="10" step="10"></label>
-    <label class="db">Freie Aussprache gesamt (Min.)<input type="number" inputmode="numeric" id="d_fa" min="1" step="1"></label>
-    <label class="db">Vorwarnung vor Ende (Sek.)<input type="number" inputmode="numeric" id="d_w" min="0" step="5"></label>
-    <label class="chk db"><input type="checkbox" id="snd"> Glockensignal (1× Vorwarnung, 2× Ende)</label>
-    <label class="chk"><input type="checkbox" id="flp"> Tisch-Ansicht: Contra gespiegelt</label>
-  </div>
-  <p class="sub sec">Automatik: Aufnahme und Transkript</p>
-  <div class="form">
-    <label class="chk"><input type="checkbox" id="auto"> Aufnahme starten, sobald die Uhr läuft; danach Transkript mit Gemini erstellen</label>
-    <label class="full">Gemini-API-Schlüssel<input type="password" id="gkey" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-  </div>
-  <p class="hint">Den Schlüssel gibt es kostenlos bei <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Die Aufnahme wird zum Transkribieren an Google gesendet: Alle, die aufgenommen werden, sollten vorher einverstanden sein. ● in der Mitte startet oder beendet die Aufnahme.</p>
-  <div class="drow"><button id="openTx">Letztes Transkript öffnen</button></div>
-  <p class="hint">Kachel antippen: Die Zeit dieser Person läuft. Nochmal antippen: Pause. Andere Kachel: Wechsel. ↺ setzt die aktuelle Runde zurück. ⏭︎ geht zur nächsten Person, in der Freien Aussprache und im Stoppuhr-Modus heißt es „niemand spricht“.</p>
-  <div class="drow">
-    <button id="reset">Runde zurücksetzen</button>
-    <button id="all">Alles zurücksetzen</button>
+  <header class="dhead">
+    <h2>Einstellungen</h2>
     <button id="close" class="primary">Fertig</button>
+  </header>
+  <div class="dtabs" role="tablist">
+    <button role="tab" data-pane="allg" aria-selected="true">Allgemein</button>
+    <button role="tab" data-pane="plan">Sitzplan</button>
+    <button role="tab" data-pane="zeit">Zeiten</button>
+    <button role="tab" data-pane="auto">Automatik</button>
   </div>
+
+  <section class="pane" id="pane-allg">
+    <h3>Modus</h3>
+    <div class="seg" role="radiogroup" aria-label="Modus">
+      <label><input type="radio" name="mode" value="debatte"> Debatte mit Runden</label>
+      <label><input type="radio" name="mode" value="uhr"> Nur Stoppuhr</label>
+    </div>
+    <h3>Darstellung</h3>
+    <div class="seg" role="radiogroup" aria-label="Darstellung">
+      <label><input type="radio" name="theme" value="auto"> Auto</label>
+      <label><input type="radio" name="theme" value="light"> Hell</label>
+      <label><input type="radio" name="theme" value="dark"> Dunkel</label>
+    </div>
+    <label class="chk"><input type="checkbox" id="flp"> Obere Seite gespiegelt (iPad liegt flach zwischen beiden Seiten)</label>
+    <h3>Zurücksetzen</h3>
+    <div class="btnrow">
+      <button id="reset">Runde zurücksetzen</button>
+      <button id="all">Alles zurücksetzen</button>
+    </div>
+    <h3>Bedienung</h3>
+    <ul class="help">
+      <li><b>Kachel antippen</b> – die Zeit dieser Person läuft; nochmal antippen = Pause; andere Kachel = Wechsel</li>
+      <li><b>⏭︎</b> – nächste Person (Freie Aussprache und Stoppuhr: niemand spricht)</li>
+      <li><b>↺</b> – aktuelle Runde zurücksetzen</li>
+      <li><b>Tastatur</b> – Leertaste Start/Pause, Enter nächste Person, 1–4 Pro 1, Pro 2, Contra 1, Contra 2</li>
+    </ul>
+  </section>
+
+  <section class="pane" id="pane-plan" hidden>
+    <p class="hint">Der Plan zeigt die Plätze genau so, wie sie auf dem Bildschirm liegen. Namen hier eintragen. ⇄ tauscht links und rechts, ⇅ tauscht oben und unten.</p>
+    <div class="plan">
+      <div class="side" id="planTop"><div class="seats"></div><button class="swap" data-pos="top">⇄ Plätze tauschen</button></div>
+      <div class="desk"><span>iPad</span><button id="sides">⇅ Seiten tauschen</button></div>
+      <div class="side" id="planBottom"><div class="seats"></div><button class="swap" data-pos="bottom">⇄ Plätze tauschen</button></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-zeit" hidden>
+    <p class="hint only-sw">Im Modus „Nur Stoppuhr“ gibt es keine Rundenzeiten. Umschalten unter „Allgemein“.</p>
+    <div class="grid only-db">
+      <label>Eröffnung je Person<span class="unit"><input type="number" inputmode="numeric" id="d_er" min="10" step="10"> Sek.</span></label>
+      <label>Schluss je Person<span class="unit"><input type="number" inputmode="numeric" id="d_sr" min="10" step="10"> Sek.</span></label>
+      <label>Freie Aussprache gesamt<span class="unit"><input type="number" inputmode="numeric" id="d_fa" min="1" step="1"> Min.</span></label>
+      <label>Vorwarnung vor Ende<span class="unit"><input type="number" inputmode="numeric" id="d_w" min="0" step="5"> Sek.</span></label>
+    </div>
+    <label class="chk only-db"><input type="checkbox" id="snd"> Glockensignal: 1× bei der Vorwarnung, 2× bei Zeitende</label>
+  </section>
+
+  <section class="pane" id="pane-auto" hidden>
+    <label class="chk"><input type="checkbox" id="auto"> Aufnahme starten, sobald die Uhr läuft, danach Transkript erstellen</label>
+    <label class="full">Gemini-API-Schlüssel<input type="password" id="gkey" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <p class="hint">Kostenlos bei <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Die Aufnahme wird zum Transkribieren an Google gesendet – alle, die aufgenommen werden, sollten einverstanden sein. ● in der Mitte startet oder beendet die Aufnahme.</p>
+    <div class="btnrow"><button id="openTx">Letztes Transkript öffnen</button></div>
+  </section>
+
   <p class="ver">Version <span id="ver"></span></p>
 </dialog>
 
 <dialog id="tx" class="wide">
-  <div class="txhead"><h2>Transkript</h2><span id="txMeta"></span></div>
+  <header class="dhead">
+    <div><h2>Transkript</h2><span id="txMeta"></span></div>
+    <button id="txClose" class="primary">Schließen</button>
+  </header>
   <p id="txStatus" class="txstatus"></p>
   <div id="txSum" class="txsum"></div>
   <div id="txList" class="txlist"></div>
-  <div class="drow">
+  <div class="btnrow">
     <button id="txCopy">Kopieren</button>
-    <button id="txSave">Als Text speichern</button>
+    <button id="txSave">Text speichern</button>
     <button id="txAudio">Aufnahme speichern</button>
-    <button id="txRun">Neu erstellen</button>
-    <button id="txClose" class="primary">Schließen</button>
+    <button id="txRun" class="right">↻ Neu erstellen</button>
   </div>
 </dialog>
 

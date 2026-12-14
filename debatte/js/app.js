@@ -1,7 +1,7 @@
 /* Jugend debattiert Stoppuhr */
 'use strict';
 {
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 
 /* ---------- Grunddaten ---------- */
 const SPEAKERS = [
@@ -37,6 +37,7 @@ let cfg = {
   snd: true,
   flip: true,
   theme: 'auto',             // 'auto', 'light' oder 'dark'
+  seat: { pro: ['p1', 'p2'], con: ['c1', 'c2'], proBottom: true }, // Sitzplan: je Seite von links nach rechts (aus Sicht der Sitzenden)
 };
 let S = freshState();
 
@@ -44,7 +45,7 @@ let S = freshState();
 try {
   const d = JSON.parse(localStorage.getItem(STORE) || 'null');
   if (d) {
-    cfg = { ...cfg, ...d.cfg, names: { ...cfg.names, ...(d.cfg && d.cfg.names) } };
+    cfg = { ...cfg, ...d.cfg, names: { ...cfg.names, ...(d.cfg && d.cfg.names) }, seat: { ...cfg.seat, ...(d.cfg && d.cfg.seat) } };
     if (d.S && d.S.used) {
       const f = freshState();
       S = { ...f, ...d.S, used: { ...f.used, ...d.S.used } };
@@ -124,7 +125,7 @@ async function keepAwake(on) {
 
 /* ---------- Aufbau ---------- */
 const fieldsOf = el => Object.fromEntries([...el.querySelectorAll('[data-f]')].map(n => [n.dataset.f, n]));
-const clocks = ['clkC', 'clkP'].map(id => {
+const clocks = ['clkTop', 'clkBottom'].map(id => {
   const el = $('tplClock').content.firstElementChild.cloneNode(true);
   $(id).append(el);
   return fieldsOf(el);
@@ -136,9 +137,18 @@ for (const s of SPEAKERS) {
   el.dataset.id = s.id;
   const f = fieldsOf(el);
   f.label.textContent = s.label;
-  (s.side === 'con' ? $('rowC') : $('rowP')).append(el);
   tiles[s.id] = { el, f };
 }
+/** Sitzplan: welche Seite oben/unten sitzt und wer links/rechts */
+const seating = () => (cfg.seat.proBottom
+  ? { top: cfg.seat.con, bottom: cfg.seat.pro }
+  : { top: cfg.seat.pro, bottom: cfg.seat.con });
+function placeTiles() {
+  const { top, bottom } = seating();
+  $('rowTop').replaceChildren(...top.map(id => tiles[id].el));
+  $('rowBottom').replaceChildren(...bottom.map(id => tiles[id].el));
+}
+placeTiles();
 $('ver').textContent = VERSION;
 
 /* ---------- Anzeige ---------- */
@@ -150,6 +160,7 @@ function render() {
   document.body.classList.toggle('flip', !!cfg.flip);
   $('app').className = [act ? act.side : 'none', free && 'free', sw && 'sw'].filter(Boolean).join(' ');
   $('dlg').classList.toggle('sw', sw);
+  $('dlg').classList.toggle('flip', !!cfg.flip);
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', +b.dataset.round === S.phase));
   $('go').textContent = running ? 'Pause' : 'Start';
   $('next').setAttribute('aria-label', free ? 'Niemand spricht' : 'Nächste Person');
@@ -269,7 +280,7 @@ function resetAll() { stop(); S = freshState(); save(); render(); }
 
 /* ---------- Bedienung ---------- */
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setRound(+b.dataset.round); });
-for (const row of ['rowC', 'rowP']) $(row).addEventListener('click', e => { const t = e.target.closest('.sp'); if (t) tapTile(t.dataset.id); });
+for (const row of ['rowTop', 'rowBottom']) $(row).addEventListener('click', e => { const t = e.target.closest('.sp'); if (t) tapTile(t.dataset.id); });
 $('go').addEventListener('click', toggle);
 $('next').addEventListener('click', next);
 $('gear').addEventListener('click', () => { stop(); $('dlg').showModal(); });
@@ -287,6 +298,39 @@ document.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => { if (running && document.visibilityState === 'visible') keepAwake(true); });
 
 /* ---------- Einstellungen ---------- */
+// Reiter
+$('dlg').querySelector('.dtabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  for (const t of $('dlg').querySelectorAll('.dtabs button')) t.setAttribute('aria-selected', t === b);
+  for (const p of $('dlg').querySelectorAll('.pane')) p.hidden = p.id !== 'pane-' + b.dataset.pane;
+});
+
+// Sitzplan: eine Karte je Person mit Namensfeld
+const seatCards = {};
+for (const s of SPEAKERS) {
+  const card = document.createElement('label');
+  card.className = 'seat ' + s.side;
+  const b = document.createElement('b'); b.textContent = s.label;
+  const input = document.createElement('input');
+  Object.assign(input, { type: 'text', id: 'n_' + s.id, placeholder: 'Name', autocomplete: 'off' });
+  card.append(b, input);
+  seatCards[s.id] = card;
+}
+function renderPlan() {
+  const { top, bottom } = seating();
+  $('planTop').querySelector('.seats').replaceChildren(...top.map(id => seatCards[id]));
+  $('planBottom').querySelector('.seats').replaceChildren(...bottom.map(id => seatCards[id]));
+}
+function changeSeats(fn) { fn(); save(); placeTiles(); renderPlan(); }
+for (const b of document.querySelectorAll('.plan .swap')) {
+  b.addEventListener('click', () => changeSeats(() => {
+    const side = seating()[b.dataset.pos] === cfg.seat.pro ? 'pro' : 'con';
+    cfg.seat[side] = [...cfg.seat[side]].reverse();
+  }));
+}
+$('sides').addEventListener('click', () => changeSeats(() => { cfg.seat.proBottom = !cfg.seat.proBottom; }));
+renderPlan();
+
 for (const s of SPEAKERS) {
   const input = $('n_' + s.id);
   input.value = cfg.names[s.id];
