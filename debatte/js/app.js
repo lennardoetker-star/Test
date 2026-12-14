@@ -1,7 +1,7 @@
 /* Jugend debattiert Stoppuhr */
 'use strict';
 {
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 /* ---------- Grunddaten ---------- */
 const SPEAKERS = [
@@ -36,6 +36,7 @@ let cfg = {
   w: 15,                    // Vorwarnung in Sekunden
   snd: true,
   flip: true,
+  theme: 'auto',             // 'auto', 'light' oder 'dark'
 };
 let S = freshState();
 
@@ -282,8 +283,8 @@ $('go').addEventListener('click', toggle);
 $('next').addEventListener('click', next);
 $('gear').addEventListener('click', () => { stop(); $('dlg').showModal(); });
 $('close').addEventListener('click', () => $('dlg').close());
-$('reset').addEventListener('click', () => confirmTap($('reset'), resetRound));
-$('resetMid').addEventListener('click', () => confirmTap($('resetMid'), resetRound));
+$('reset').addEventListener('click', () => { resetRound(); $('dlg').close(); });
+$('resetMid').addEventListener('click', resetRound);
 $('all').addEventListener('click', () => confirmTap($('all'), resetAll));
 
 document.addEventListener('keydown', e => {
@@ -320,6 +321,21 @@ for (const radio of document.querySelectorAll('input[name=mode]')) {
 }
 $('snd').checked = cfg.snd;
 $('snd').addEventListener('change', () => { cfg.snd = $('snd').checked; save(); if (cfg.snd) bell(1); });
+/* Hell / Dunkel / Auto (Auto folgt der Einstellung des iPads) */
+let themeSet = false;
+function applyTheme() {
+  const root = document.documentElement;
+  if (cfg.theme === 'light' || cfg.theme === 'dark') { root.dataset.theme = cfg.theme; themeSet = true; }
+  else if (themeSet) { delete root.dataset.theme; themeSet = false; }
+  const dark = cfg.theme === 'dark' || (cfg.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0f1420' : '#eef0f5';
+}
+for (const radio of document.querySelectorAll('input[name=theme]')) {
+  radio.checked = radio.value === cfg.theme;
+  radio.addEventListener('change', () => { cfg.theme = radio.value; save(); applyTheme(); });
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+applyTheme();
 $('flp').checked = cfg.flip;
 $('flp').addEventListener('change', () => { cfg.flip = $('flp').checked; save(); render(); });
 

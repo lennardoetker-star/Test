@@ -105,6 +105,8 @@ dialog{width:min(640px,92vw);max-height:88dvh;overflow:auto;padding:20px 22px;bo
 dialog::backdrop{background:rgb(0 0 0/.45)}
 dialog h2{margin:0 0 12px;font-size:22px}
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:14px;padding:4px;border-radius:14px;background:var(--bg)}
+.mode.three{grid-template-columns:repeat(3,1fr)}
+.sub{margin:0 0 6px;color:var(--mute);font-size:14px}
 .mode label{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:11px;color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
 .mode input{position:absolute;opacity:0;pointer-events:none}
 .mode label:has(input:checked){background:var(--ink);color:var(--bg)}

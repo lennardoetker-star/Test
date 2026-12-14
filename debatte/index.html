@@ -61,9 +61,16 @@
 
 <dialog id="dlg">
   <h2>Einstellungen</h2>
+  <p class="sub">Modus</p>
   <div class="mode" role="radiogroup" aria-label="Modus">
     <label><input type="radio" name="mode" value="debatte"> Debatte mit Runden</label>
     <label><input type="radio" name="mode" value="uhr"> Nur Stoppuhr</label>
+  </div>
+  <p class="sub">Darstellung</p>
+  <div class="mode three" role="radiogroup" aria-label="Darstellung">
+    <label><input type="radio" name="theme" value="auto"> Auto</label>
+    <label><input type="radio" name="theme" value="light"> Hell</label>
+    <label><input type="radio" name="theme" value="dark"> Dunkel</label>
   </div>
   <div class="form">
     <label>Name Pro 1<input type="text" id="n_p1" placeholder="Name" autocomplete="off"></label>
@@ -77,7 +84,7 @@
     <label class="chk db"><input type="checkbox" id="snd"> Glockensignal (1× Vorwarnung, 2× Ende)</label>
     <label class="chk"><input type="checkbox" id="flp"> Tisch-Ansicht: Contra gespiegelt</label>
   </div>
-  <p class="hint">Kachel antippen: Die Zeit dieser Person läuft. Nochmal antippen: Pause. Andere Kachel: Wechsel. ↺ setzt die aktuelle Runde zurück (zweimal tippen). ⏭︎ geht zur nächsten Person, in der Freien Aussprache und im Stoppuhr-Modus heißt es „niemand spricht“.</p>
+  <p class="hint">Kachel antippen: Die Zeit dieser Person läuft. Nochmal antippen: Pause. Andere Kachel: Wechsel. ↺ setzt die aktuelle Runde zurück. ⏭︎ geht zur nächsten Person, in der Freien Aussprache und im Stoppuhr-Modus heißt es „niemand spricht“.</p>
   <div class="drow">
     <button id="reset">Runde zurücksetzen</button>
     <button id="all">Alles zurücksetzen</button>
